@@ -9,16 +9,17 @@ export interface TocHeading {
 interface Props {
   headings: TocHeading[];
   wordCount: number;
+  readTime: string;
   url: string;
 }
 
-export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) {
+export default function BlogReaderEnhancer({ headings, wordCount, readTime, url }: Props) {
   const [progress, setProgress] = useState(0);
   const [activeId, setActiveId] = useState<string>(headings[0]?.id ?? '');
   const [copiedLink, setCopiedLink] = useState(false);
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
 
-  // Scroll progress bar
+  // Scroll progress tracking
   useEffect(() => {
     const onScroll = () => {
       const doc = document.documentElement;
@@ -30,7 +31,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Active heading observer for Table of Contents
+  // Scroll-spy for Table of Contents
   useEffect(() => {
     if (headings.length === 0) return;
     const elements = headings
@@ -46,30 +47,51 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
           setActiveId(visible.target.id);
         }
       },
-      { rootMargin: '-15% 0px -70% 0px', threshold: 0 }
+      { rootMargin: '-12% 0px -72% 0px', threshold: 0 }
     );
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [headings]);
 
-  // Inject Copy buttons into every <pre> code block (Aceternity / 21st.dev style)
+  // Highlight active desktop sidebar TOC link
+  useEffect(() => {
+    const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-id]');
+    links.forEach((link) => {
+      const isMatch = link.dataset.tocId === activeId;
+      link.style.color = isMatch ? '#c4b5fd' : '';
+    });
+  }, [activeId]);
+
+  // Wrap every <pre> with a sleek language header + copy button
   useEffect(() => {
     const pres = document.querySelectorAll<HTMLPreElement>('.prose-minimal pre');
     pres.forEach((pre) => {
-      if (pre.dataset.copyAttached === 'true') return;
-      pre.dataset.copyAttached = 'true';
-      pre.style.position = 'relative';
+      if (pre.dataset.enhanced === 'true') return;
+      pre.dataset.enhanced = 'true';
+
+      const codeEl = pre.querySelector('code');
+      const langMatch = codeEl?.className?.match(/language-([a-z0-9_+-]+)/i);
+      const lang = langMatch ? langMatch[1].toLowerCase() : 'code';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrap';
+
+      const bar = document.createElement('div');
+      bar.className = 'code-block-bar';
+
+      const label = document.createElement('span');
+      label.className = 'code-block-lang';
+      label.textContent = lang;
 
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.className = 'code-block-copy';
       btn.textContent = 'copy';
-      btn.className =
-        'code-copy-btn font-mono text-[11px] px-2 py-1 rounded border border-neutral-800 bg-neutral-900/90 text-neutral-400 hover:text-accent hover:border-accent/50 transition-colors';
       btn.addEventListener('click', async () => {
-        const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+        const text = codeEl?.textContent ?? pre.textContent ?? '';
         try {
-          await navigator.clipboard.writeText(code);
+          await navigator.clipboard.writeText(text);
           btn.textContent = 'copied ✓';
           setTimeout(() => {
             btn.textContent = 'copy';
@@ -78,18 +100,24 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
           btn.textContent = 'failed';
         }
       });
-      pre.appendChild(btn);
+
+      bar.appendChild(label);
+      bar.appendChild(btn);
+
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(bar);
+      wrapper.appendChild(pre);
     });
   }, []);
 
-  // Apply font size to prose container
+  // Reader font size control
   useEffect(() => {
     const prose = document.querySelector<HTMLElement>('.prose-minimal');
     if (!prose) return;
     const sizes: Record<'sm' | 'md' | 'lg', string> = {
-      sm: '14px',
-      md: '15.5px',
-      lg: '17px',
+      sm: '14.5px',
+      md: '16px',
+      lg: '17.5px',
     };
     prose.style.fontSize = sizes[fontSize];
   }, [fontSize]);
@@ -111,7 +139,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
 
   return (
     <>
-      {/* Magic UI-style Top Progress Beam */}
+      {/* Top Reading Progress Beam */}
       <div
         className="fixed top-0 left-0 right-0 h-[2px] z-50 bg-transparent pointer-events-none"
         aria-hidden="true"
@@ -122,12 +150,14 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
         />
       </div>
 
-      {/* Interactive Reader Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-800/80 bg-neutral-900/35 px-4 py-2.5 font-mono text-xs text-neutral-400">
-        <div className="flex items-center gap-3">
+      {/* Compact Inline Reader Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-neutral-800/70 font-mono text-xs text-neutral-500">
+        <div className="flex items-center gap-2.5">
           <span>{wordCount.toLocaleString()} words</span>
-          <span className="text-neutral-700" aria-hidden="true">·</span>
-          <span>{Math.round(progress)}% read</span>
+          <span aria-hidden="true">·</span>
+          <span>{readTime}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-neutral-300">{Math.round(progress)}%</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -151,26 +181,17 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
             onClick={handleCopyLink}
             className="px-2.5 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
           >
-            {copiedLink ? 'link copied ✓' : 'copy link'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="px-2 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
-            title="Scroll to top"
-          >
-            ↑ top
+            {copiedLink ? 'copied ✓' : 'copy link'}
           </button>
         </div>
       </div>
 
-      {/* Collapsible / Clean Table of Contents */}
+      {/* Mobile Collapsible TOC (closed by default so article starts immediately) */}
       {headings.length > 1 && (
-        <details className="rounded-xl border border-neutral-800/80 bg-neutral-900/25 px-4 py-3 group" open>
+        <details className="lg:hidden rounded-xl border border-neutral-800/80 bg-neutral-900/25 px-4 py-3 group">
           <summary className="cursor-pointer list-none font-mono text-xs text-neutral-400 flex items-center justify-between select-none">
             <span>
-              <span className="text-accent mr-1.5">#</span> on this page
+              <span className="text-accent mr-1.5">#</span> contents ({headings.length})
             </span>
             <span className="text-neutral-600 group-open:rotate-90 transition-transform duration-150">›</span>
           </summary>
@@ -191,7 +212,12 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
         </details>
       )}
 
-      {/* Magic UI / 21st.dev-style Floating Reading Dock */}
+      {/* Desktop Sticky Sidebar TOC Portal Target */}
+      {headings.length > 1 && (
+        <aside className="hidden lg:block fixed-toc-mirror" aria-hidden="true" />
+      )}
+
+      {/* Floating Bottom Reading Dock */}
       <div
         className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
           showDock ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
@@ -213,7 +239,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
             />
           </svg>
           {activeHeading && (
-            <span className="max-w-[22ch] sm:max-w-[32ch] truncate text-neutral-400">
+            <span className="max-w-[22ch] sm:max-w-[34ch] truncate text-neutral-400">
               {activeHeading.text.toLowerCase()}
             </span>
           )}
