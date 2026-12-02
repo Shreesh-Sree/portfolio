@@ -105,6 +105,51 @@
 }
 .prose-minimal h3 { font-size: 1.1rem; color: #e5e7eb; }
 
+.prose-minimal .heading-anchor {
+  margin-left: 0.5rem;
+  font-family: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8em;
+  color: #525252;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.prose-minimal h2:hover .heading-anchor,
+.prose-minimal h3:hover .heading-anchor,
+.prose-minimal .heading-anchor:focus-visible {
+  opacity: 1;
+  color: #c4b5fd;
+}
+
+.border-beam-card {
+  background-color: #262626;
+}
+
+.border-beam-glow {
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(from 0deg, transparent 70%, rgba(196, 181, 253, 0.7) 85%, transparent 100%);
+  animation: borderBeamSpin 5s linear infinite;
+}
+
+@keyframes borderBeamSpin {
+  to { transform: rotate(360deg); }
+}
+
+.reader-focus nav[aria-label="Primary"],
+.reader-focus footer,
+.reader-focus aside {
+  opacity: 0.15;
+  transition: opacity 0.25s ease;
+}
+
+.reader-focus nav[aria-label="Primary"]:hover,
+.reader-focus footer:hover,
+.reader-focus aside:hover {
+  opacity: 1;
+}
+
 .prose-minimal p {
   margin-top: 1rem;
   margin-bottom: 1rem;

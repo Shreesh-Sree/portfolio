@@ -2,6 +2,7 @@
 import { marked } from 'marked';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogReaderEnhancer, { type TocHeading } from '../../components/BlogReaderEnhancer';
+import BorderBeamCard from '../../components/BorderBeamCard';
 import SpotlightCard from '../../components/SpotlightCard';
 import { sanitizeHtml } from '../../lib/sanitize';
 import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
@@ -107,17 +108,22 @@ const articleJsonLd = {
         )}
       </header>
 
-      <BlogReaderEnhancer client:load headings={headings} wordCount={wordCount} readTime={readTimeLabel} url={postUrl} />
+      <BlogReaderEnhancer client:load headings={headings} wordCount={wordCount} readTime={readTimeLabel} url={postUrl} rawMarkdown={post.content || ''} />
 
       <div class="prose-minimal pt-2" set:html={renderedContent} />
 
-      <div class="pt-8 border-t border-neutral-800/80 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-neutral-500">
-        <span>share this post</span>
-        <div class="flex items-center gap-4">
-          <a href={xShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">x.com ↗</a>
-          <a href={liShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">linkedin ↗</a>
+      <BorderBeamCard client:load>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-xs">
+          <div class="text-neutral-400">
+            <span class="text-accent mr-1.5">#</span>
+            written by <span class="text-white">{profile.name.toLowerCase()}</span>
+          </div>
+          <div class="flex items-center gap-4 text-neutral-400">
+            <a href={xShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">share on x ↗</a>
+            <a href={liShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">linkedin ↗</a>
+          </div>
         </div>
-      </div>
+      </BorderBeamCard>
 
       {(prevPost || nextPost) && (
         <nav aria-label="Post navigation" class="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">

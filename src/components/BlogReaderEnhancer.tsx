@@ -11,13 +11,17 @@ interface Props {
   wordCount: number;
   readTime: string;
   url: string;
+  rawMarkdown: string;
 }
 
-export default function BlogReaderEnhancer({ headings, wordCount, readTime, url }: Props) {
+export default function BlogReaderEnhancer({ headings, wordCount, readTime, url, rawMarkdown }: Props) {
   const [progress, setProgress] = useState(0);
   const [activeId, setActiveId] = useState<string>(headings[0]?.id ?? '');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedMd, setCopiedMd] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const [lightboxSrc, setLightboxSrc] = useState<{ src: string; alt: string } | null>(null);
 
   // Scroll progress tracking
   useEffect(() => {
@@ -63,7 +67,29 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
     });
   }, [activeId]);
 
-  // Wrap every <pre> with a sleek language header + copy button
+  // Focus / Zen reading mode toggle (dims nav, footer, sidebar)
+  useEffect(() => {
+    document.documentElement.classList.toggle('reader-focus', focusMode);
+    return () => document.documentElement.classList.remove('reader-focus');
+  }, [focusMode]);
+
+  // Keyboard shortcut 'f' for focus mode and 'Escape' for lightbox/focus
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement | null)?.isContentEditable) return;
+      if (e.key === 'Escape') {
+        setLightboxSrc(null);
+        setFocusMode(false);
+      } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'f') {
+        setFocusMode((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Enhance code blocks (language bar + copy), heading anchors, and image lightbox
   useEffect(() => {
     const pres = document.querySelectorAll<HTMLPreElement>('.prose-minimal pre');
     pres.forEach((pre) => {
@@ -108,6 +134,32 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
       wrapper.appendChild(bar);
       wrapper.appendChild(pre);
     });
+
+    const headingEls = document.querySelectorAll<HTMLElement>('.prose-minimal h2[id], .prose-minimal h3[id]');
+    headingEls.forEach((el) => {
+      if (el.dataset.anchorAttached === 'true') return;
+      el.dataset.anchorAttached = 'true';
+      const anchor = document.createElement('a');
+      anchor.href = `#${el.id}`;
+      anchor.className = 'heading-anchor';
+      anchor.setAttribute('aria-label', `Link to ${el.textContent || 'section'}`);
+      anchor.textContent = '#';
+      anchor.addEventListener('click', () => {
+        const full = `${window.location.origin}${window.location.pathname}#${el.id}`;
+        navigator.clipboard?.writeText(full).catch(() => {});
+      });
+      el.appendChild(anchor);
+    });
+
+    const imgs = document.querySelectorAll<HTMLImageElement>('.prose-minimal img');
+    imgs.forEach((img) => {
+      if (img.dataset.lightboxAttached === 'true') return;
+      img.dataset.lightboxAttached = 'true';
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', () => {
+        setLightboxSrc({ src: img.src, alt: img.alt || '' });
+      });
+    });
   }, []);
 
   // Reader font size control
@@ -127,6 +179,16 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
       await navigator.clipboard.writeText(url || window.location.href);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleCopyMarkdown = async () => {
+    try {
+      await navigator.clipboard.writeText(rawMarkdown);
+      setCopiedMd(true);
+      setTimeout(() => setCopiedMd(false), 1800);
     } catch {
       // ignore clipboard errors
     }
@@ -160,7 +222,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
           <span className="text-neutral-300">{Math.round(progress)}%</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center rounded-md border border-neutral-800 bg-neutral-950/60 p-0.5" role="group" aria-label="Text size">
             {(['sm', 'md', 'lg'] as const).map((sz) => (
               <button
@@ -178,6 +240,27 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
 
           <button
             type="button"
+            onClick={() => setFocusMode((v) => !v)}
+            className={`px-2.5 py-1 rounded-md border transition-colors ${
+              focusMode
+                ? 'border-accent/60 bg-accent/10 text-accent'
+                : 'border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent'
+            }`}
+            title="Toggle distraction-free mode (f)"
+          >
+            {focusMode ? 'focus: on' : 'focus'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyMarkdown}
+            className="px-2.5 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
+          >
+            {copiedMd ? 'md copied ✓' : 'copy .md'}
+          </button>
+
+          <button
+            type="button"
             onClick={handleCopyLink}
             className="px-2.5 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
           >
@@ -186,7 +269,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
         </div>
       </div>
 
-      {/* Mobile Collapsible TOC (closed by default so article starts immediately) */}
+      {/* Mobile Collapsible TOC */}
       {headings.length > 1 && (
         <details className="lg:hidden rounded-xl border border-neutral-800/80 bg-neutral-900/25 px-4 py-3 group">
           <summary className="cursor-pointer list-none font-mono text-xs text-neutral-400 flex items-center justify-between select-none">
@@ -212,11 +295,6 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
         </details>
       )}
 
-      {/* Desktop Sticky Sidebar TOC Portal Target */}
-      {headings.length > 1 && (
-        <aside className="hidden lg:block fixed-toc-mirror" aria-hidden="true" />
-      )}
-
       {/* Floating Bottom Reading Dock */}
       <div
         className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
@@ -239,11 +317,18 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
             />
           </svg>
           {activeHeading && (
-            <span className="max-w-[22ch] sm:max-w-[34ch] truncate text-neutral-400">
+            <span className="max-w-[20ch] sm:max-w-[30ch] truncate text-neutral-400">
               {activeHeading.text.toLowerCase()}
             </span>
           )}
           <span className="text-neutral-700" aria-hidden="true">|</span>
+          <button
+            type="button"
+            onClick={() => setFocusMode((v) => !v)}
+            className={`transition-colors shrink-0 ${focusMode ? 'text-accent' : 'text-neutral-400 hover:text-accent'}`}
+          >
+            {focusMode ? 'unfocus' : 'focus'}
+          </button>
           <button
             type="button"
             onClick={handleCopyLink}
@@ -261,6 +346,22 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url 
           </button>
         </div>
       </div>
+
+      {/* Image Lightbox Modal */}
+      {lightboxSrc && (
+        <div
+          onClick={() => setLightboxSrc(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+          role="dialog"
+          aria-modal="true"
+        >
+          <img
+            src={lightboxSrc.src}
+            alt={lightboxSrc.alt}
+            className="max-w-full max-h-[90vh] rounded-xl border border-neutral-800 shadow-2xl"
+          />
+        </div>
+      )}
     </>
   );
 }
