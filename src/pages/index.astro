@@ -1,112 +1,113 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ScrambleText from '../components/ScrambleText';
+import SectionList, { type SectionItem } from '../components/SectionList.astro';
 import { getPortfolioData } from '../lib/strapi';
 
 const data = await getPortfolioData();
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
+
+const workItems: SectionItem[] = data.experiences.slice(0, 3).map((e) => ({
+  title: e.company.toLowerCase(),
+  href: '/work',
+  role: e.role.toLowerCase(),
+  period: e.period.toLowerCase(),
+  description: e.summary.toLowerCase(),
+}));
+
+const projectItems: SectionItem[] = data.projects.slice(0, 3).map((p) => ({
+  title: p.title.toLowerCase(),
+  href: p.githubUrl || p.liveUrl || '/projects',
+  role: (p.metrics || p.tagline).toLowerCase(),
+  description: p.description.toLowerCase(),
+}));
+
+const links = [
+  { title: 'email', href: `mailto:${data.profile.email}` },
+  { title: 'x.com', href: data.profile.x },
+  { title: 'github', href: data.profile.github },
+  { title: 'linkedin', href: data.profile.linkedin },
+];
 ---
 
 <BaseLayout title={data.profile.name}>
-  <section class="space-y-4">
-    <div>
-      <h1 class="text-xl font-semibold tracking-tight text-neutral-100">{data.profile.name}</h1>
-      <p class="mt-0.5 text-sm text-neutral-400">
-        backend &amp; ai systems engineer · chennai, india
-      </p>
-    </div>
-    <p class="text-[15px] leading-relaxed text-neutral-300">
+  <header class="mb-16 space-y-4">
+    <h1 class="text-5xl font-semibold tracking-tight text-white text-balance mb-4 animate-fade-in">
+      <span class="inline-block">
+        <ScrambleText client:load text="sreesanth r" />
+      </span>
+    </h1>
+    <p class="font-mono text-sm text-gray-500 animate-fade-in">
+      backend &amp; ai systems engineer · chennai, india
+    </p>
+    <p class="text-pretty max-w-[52ch] animate-fade-in-up text-gray-300 leading-relaxed">
       co-founder at algoqx. i build distributed backends, sandboxed code execution engines,
       llm inference infrastructure, and bare-metal kubernetes platforms using go, python, and rust.
     </p>
-  </section>
+  </header>
 
-  <section class="mt-12 space-y-4">
-    <div class="flex items-baseline justify-between">
-      <h2 class="text-base font-medium text-neutral-100">
-        <span class="font-mono text-[#ff6b35]">*</span> blog
+  <section class="mb-12 animate-fade-in-up">
+    <div class="flex items-baseline justify-between mb-6">
+      <h2 class="text-2xl font-semibold flex items-center text-white">
+        <span class="font-mono text-accent accent-glow mr-2">*</span> blog
       </h2>
-      <a href="/blog" class="text-xs text-neutral-400 underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100 transition-colors">
-        all posts
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-1 text-sm text-accent hover:underline group"
+      >
+        <span>all posts</span>
+        <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 17L17 7M7 7h10v10" />
+        </svg>
       </a>
     </div>
-    <div class="space-y-2.5">
+    <div class="space-y-1">
       {data.thoughts.map((post) => (
-        <a href={`/blog/${post.slug}`} class="group flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-5 text-sm">
-          <span class="w-28 shrink-0 font-mono text-xs text-neutral-500">
-            {formatDate(post.date)}
-          </span>
-          <span class="text-neutral-300 group-hover:text-neutral-100 group-hover:underline underline-offset-4 decoration-neutral-600 transition-colors">
+        <a
+          href={`/blog/${post.slug}`}
+          class="group flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 rounded-lg px-4 py-3 -mx-4 hover:bg-neutral-900/50 transition-colors"
+        >
+          <span class="text-gray-200 group-hover:text-accent transition-colors duration-200 font-medium">
             {post.title.toLowerCase()}
+          </span>
+          <span class="font-mono text-xs text-gray-500 shrink-0">
+            {formatDate(post.date)}
           </span>
         </a>
       ))}
     </div>
   </section>
 
-  <section class="mt-12 space-y-4">
-    <div class="flex items-baseline justify-between">
-      <h2 class="text-base font-medium text-neutral-100">
-        <span class="font-mono text-[#ff6b35]">*</span> work
-      </h2>
-      <a href="/work" class="text-xs text-neutral-400 underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100 transition-colors">
-        all work
-      </a>
-    </div>
-    <div class="space-y-5">
-      {data.experiences.map((exp) => (
-        <div class="space-y-1">
-          <div class="text-sm font-medium text-neutral-100">{exp.company.toLowerCase()}</div>
-          <div class="font-mono text-xs text-neutral-500">
-            {exp.role.toLowerCase()} · {exp.period.toLowerCase()}
-          </div>
-          <p class="text-sm text-neutral-400 leading-relaxed">{exp.summary.toLowerCase()}</p>
-        </div>
-      ))}
-    </div>
-  </section>
+  <SectionList
+    title="work"
+    items={workItems}
+    viewAllHref="/work"
+    viewAllText="all work"
+  />
 
-  <section class="mt-12 space-y-4">
-    <div class="flex items-baseline justify-between">
-      <h2 class="text-base font-medium text-neutral-100">
-        <span class="font-mono text-[#ff6b35]">*</span> projects
-      </h2>
-      <a href="/projects" class="text-xs text-neutral-400 underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100 transition-colors">
-        all projects
-      </a>
-    </div>
-    <div class="space-y-5">
-      {data.projects.slice(0, 3).map((proj) => {
-        const href = proj.githubUrl || proj.liveUrl || '/projects';
-        return (
-          <div class="space-y-1">
-            <a
-              href={href}
-              target={href.startsWith('http') ? '_blank' : undefined}
-              rel={href.startsWith('http') ? 'noreferrer' : undefined}
-              class="text-sm font-medium text-neutral-100 underline decoration-neutral-700 underline-offset-4 hover:decoration-neutral-300 transition-colors"
-            >
-              {proj.title.toLowerCase()}
-            </a>
-            {proj.metrics && (
-              <div class="font-mono text-xs text-neutral-500">{proj.metrics.toLowerCase()}</div>
-            )}
-            <p class="text-sm text-neutral-400 leading-relaxed">{proj.description.toLowerCase()}</p>
-          </div>
-        );
-      })}
-    </div>
-  </section>
+  <SectionList
+    title="projects"
+    items={projectItems}
+    viewAllHref="/projects"
+    viewAllText="all projects"
+  />
 
-  <section class="mt-12 space-y-3">
-    <h2 class="text-base font-medium text-neutral-100">
-      <span class="font-mono text-[#ff6b35]">*</span> elsewhere
+  <section class="animate-fade-in-up mt-4 pt-10 pb-16 border-t border-neutral-800">
+    <h2 class="text-2xl font-semibold mb-6 flex items-center text-white">
+      <span class="font-mono text-accent accent-glow mr-2">*</span> elsewhere
     </h2>
-    <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-400">
-      <a href={`mailto:${data.profile.email}`} class="underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100 transition-colors">email</a>
-      <a href={data.profile.x} target="_blank" rel="noreferrer" class="underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100 transition-colors">x.com</a>
-      <a href={data.profile.github} target="_blank" rel="noreferrer" class="underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100 transition-colors">github</a>
-      <a href={data.profile.linkedin} target="_blank" rel="noreferrer" class="underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100 transition-colors">linkedin</a>
+    <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          target={link.href.startsWith('http') ? '_blank' : undefined}
+          rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
+          class="text-gray-500 hover:text-accent transition-colors duration-200"
+        >
+          {link.title}
+        </a>
+      ))}
     </div>
   </section>
 </BaseLayout>

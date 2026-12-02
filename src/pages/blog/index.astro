@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ScrambleText from '../../components/ScrambleText';
 import { getPortfolioData } from '../../lib/strapi';
 
 const data = await getPortfolioData();
@@ -8,22 +9,26 @@ const formatDate = (iso: string) =>
 ---
 
 <BaseLayout title="blog — Sreesanth R">
-  <section class="space-y-6">
-    <h1 class="text-xl font-semibold text-neutral-100">
-      <span class="font-mono text-[#ff6b35]">*</span> blog
+  <header class="mb-10">
+    <h1 class="text-4xl font-semibold tracking-tight text-white">
+      <span class="font-mono text-accent accent-glow mr-2">*</span>
+      <ScrambleText client:load text="blog" />
     </h1>
-    <div class="space-y-4">
-      {data.thoughts.map((post) => (
-        <a href={`/blog/${post.slug}`} class="group block space-y-1">
-          <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-5 text-sm">
-            <span class="w-28 shrink-0 font-mono text-xs text-neutral-500">{formatDate(post.date)}</span>
-            <span class="font-medium text-neutral-200 group-hover:text-neutral-100 group-hover:underline underline-offset-4 decoration-neutral-600">
-              {post.title.toLowerCase()}
-            </span>
-          </div>
-          <p class="sm:pl-[132px] text-xs text-neutral-400">{post.excerpt.toLowerCase()}</p>
-        </a>
-      ))}
-    </div>
-  </section>
+  </header>
+  <div class="space-y-2">
+    {data.thoughts.map((post) => (
+      <a
+        href={`/blog/${post.slug}`}
+        class="group block rounded-lg p-4 -mx-4 hover:bg-neutral-900/50 transition-colors"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <h2 class="text-lg font-medium text-white group-hover:text-accent transition-colors">
+            {post.title.toLowerCase()}
+          </h2>
+          <span class="font-mono text-xs text-gray-500 shrink-0">{formatDate(post.date)}</span>
+        </div>
+        <p class="mt-1 text-sm text-gray-400">{post.excerpt.toLowerCase()}</p>
+      </a>
+    ))}
+  </div>
 </BaseLayout>

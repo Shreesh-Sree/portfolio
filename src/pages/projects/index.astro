@@ -1,44 +1,24 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ScrambleText from '../../components/ScrambleText';
+import SectionList, { type SectionItem } from '../../components/SectionList.astro';
 import { getPortfolioData } from '../../lib/strapi';
 
 const data = await getPortfolioData();
+const items: SectionItem[] = data.projects.map((p) => ({
+  title: p.title.toLowerCase(),
+  href: p.githubUrl || p.liveUrl || '/projects',
+  role: `${(p.metrics || p.tagline).toLowerCase()} · ${p.tech.join(', ').toLowerCase()}`,
+  description: p.description.toLowerCase(),
+}));
 ---
 
 <BaseLayout title="projects — Sreesanth R">
-  <section class="space-y-8">
-    <h1 class="text-xl font-semibold text-neutral-100">
-      <span class="font-mono text-[#ff6b35]">*</span> projects
+  <header class="mb-10">
+    <h1 class="text-4xl font-semibold tracking-tight text-white">
+      <span class="font-mono text-accent accent-glow mr-2">*</span>
+      <ScrambleText client:load text="projects" />
     </h1>
-    <div class="space-y-8">
-      {data.projects.map((proj) => (
-        <div class="space-y-1.5">
-          <div class="flex items-baseline justify-between gap-4">
-            <h2 class="text-base font-medium text-neutral-100">{proj.title.toLowerCase()}</h2>
-            <div class="flex items-center gap-3 font-mono text-xs text-neutral-400">
-              {proj.githubUrl && (
-                <a href={proj.githubUrl} target="_blank" rel="noreferrer" class="underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100">
-                  github
-                </a>
-              )}
-              {proj.liveUrl && (
-                <a href={proj.liveUrl} target="_blank" rel="noreferrer" class="underline decoration-neutral-700 underline-offset-4 hover:text-neutral-100">
-                  live
-                </a>
-              )}
-            </div>
-          </div>
-          {proj.metrics && (
-            <div class="font-mono text-xs text-neutral-500">{proj.metrics.toLowerCase()}</div>
-          )}
-          <p class="text-sm text-neutral-400 leading-relaxed">{proj.description.toLowerCase()}</p>
-          <div class="flex flex-wrap gap-2 pt-1 font-mono text-[11px] text-neutral-500">
-            {proj.tech.map((t) => (
-              <span>{t.toLowerCase()}</span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  </section>
+  </header>
+  <SectionList title="projects" items={items} showTitle={false} showSectionBorder={false} />
 </BaseLayout>
