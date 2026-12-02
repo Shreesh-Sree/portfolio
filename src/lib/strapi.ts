@@ -19,6 +19,9 @@ export interface Project {
   description: string;
   metrics?: string;
   tech?: string[];
+  highlights?: string[];
+  architecture?: string;
+  content?: string;
   githubUrl?: string;
   liveUrl?: string;
   featured?: boolean;
@@ -232,14 +235,13 @@ export function buildCommandEntries(data: PortfolioData) {
     entries.push({ id: `post-${post.slug}`, group: 'blog', label: post.title, hint: post.date, href: `/blog/${post.slug}` });
   }
   for (const proj of data.projects) {
-    const href = proj.githubUrl || proj.liveUrl || '/projects';
     entries.push({
       id: `proj-${proj.slug}`,
       group: 'project',
       label: proj.title,
       hint: proj.metrics || proj.tagline,
-      href,
-      external: href.startsWith('http'),
+      href: `/projects/${proj.slug}`,
+      external: false,
     });
   }
   for (const link of data.site.socialLinks ?? []) {

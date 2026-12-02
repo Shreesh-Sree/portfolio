@@ -24,7 +24,7 @@ export const GET: APIRoute = async ({ site, locals }) => {
     `- [RSS Feed](${origin}/rss.xml)`,
     '',
     '## Projects',
-    ...data.projects.map((p) => `- ${p.title}: ${p.tagline || p.description}${p.githubUrl ? ` (${p.githubUrl})` : ''}`),
+    ...data.projects.map((p) => `- [${p.title}](${origin}/projects/${p.slug}): ${p.tagline || p.description}`),
     '',
     '## Blog Posts',
     ...data.thoughts.map((t) => `- [${t.title}](${origin}/blog/${t.slug}): ${t.excerpt}`),

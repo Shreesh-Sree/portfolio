@@ -1,0 +1,169 @@
+---
+import { marked } from 'marked';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SpotlightCard from '../../components/SpotlightCard';
+import { sanitizeHtml } from '../../lib/sanitize';
+import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
+
+const { slug } = Astro.params;
+const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
+const data = await getPortfolioData(runtimeEnv);
+const projIndex = data.projects.findIndex((p) => p.slug === slug);
+const project = projIndex >= 0 ? data.projects[projIndex] : undefined;
+
+if (!project) {
+  return Astro.redirect('/projects');
+}
+
+const prevProj = projIndex > 0 ? data.projects[projIndex - 1] : undefined;
+const nextProj = projIndex < data.projects.length - 1 ? data.projects[projIndex + 1] : undefined;
+
+const origin = (Astro.site?.toString() || 'https://shreesh.algoqx.tech').replace(/\/$/, '');
+const projectUrl = `${origin}/projects/${project.slug}`;
+
+const archHtml = project.architecture
+  ? sanitizeHtml(await marked.parse(project.architecture, { gfm: true, breaks: false }))
+  : '';
+const contentHtml = project.content
+  ? sanitizeHtml(await marked.parse(project.content, { gfm: true, breaks: false }))
+  : '';
+
+const projectJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: project.title,
+  description: project.description,
+  url: projectUrl,
+  codeRepository: project.githubUrl || undefined,
+  programmingLanguage: Array.isArray(project.tech) ? project.tech.join(', ') : undefined,
+  author: {
+    '@type': 'Person',
+    name: data.profile.name,
+    url: origin,
+  },
+};
+---
+
+<BaseLayout
+  title={`${project.title.toLowerCase()} — ${data.profile.name}`}
+  description={project.tagline || project.description}
+  site={data.site}
+  profile={data.profile}
+  commandEntries={buildCommandEntries(data)}
+  jsonLd={projectJsonLd}
+>
+  <article class="min-w-0 w-full space-y-8">
+    <a href="/projects" class="inline-block font-mono text-xs text-neutral-500 hover:text-accent transition-colors">
+      ← all {data.site.projectsHeading}
+    </a>
+
+    <header class="space-y-4 border-b border-neutral-800/80 pb-6">
+      {project.metrics && (
+        <p class="font-mono text-xs text-accent">{project.metrics.toLowerCase()}</p>
+      )}
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white text-balance">
+        {project.title.toLowerCase()}
+      </h1>
+      {project.tagline && (
+        <p class="text-base text-neutral-300 leading-relaxed max-w-[65ch]">{project.tagline.toLowerCase()}</p>
+      )}
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        {project.githubUrl && (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-lg border border-neutral-800 bg-neutral-900/60 text-neutral-200 hover:border-accent/60 hover:text-accent transition-colors"
+          >
+            source on github ↗
+          </a>
+        )}
+        {project.liveUrl && (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-lg border border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 transition-colors"
+          >
+            live deployment ↗
+          </a>
+        )}
+      </div>
+
+      {Array.isArray(project.tech) && project.tech.length > 0 && (
+        <div class="flex flex-wrap gap-2 pt-2">
+          {project.tech.map((t) => (
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-neutral-900/80 text-neutral-300 border border-neutral-800">
+              {t.toLowerCase()}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-neutral-500">
+        <span class="text-accent mr-1.5">#</span> overview
+      </h2>
+      <p class="text-[15.5px] leading-relaxed text-neutral-300">{project.description.toLowerCase()}</p>
+    </section>
+
+    {Array.isArray(project.highlights) && project.highlights.length > 0 && (
+      <section class="space-y-3 pt-6 border-t border-neutral-800/80">
+        <h2 class="font-mono text-xs uppercase tracking-wider text-neutral-500">
+          <span class="text-accent mr-1.5">#</span> key engineering highlights
+        </h2>
+        <ul class="space-y-2 text-[15px] text-neutral-300">
+          {project.highlights.map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-accent text-xs mt-1" aria-hidden="true">›</span>
+              <span>{item.toLowerCase()}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {archHtml && (
+      <section class="space-y-3 pt-6 border-t border-neutral-800/80">
+        <h2 class="font-mono text-xs uppercase tracking-wider text-neutral-500">
+          <span class="text-accent mr-1.5">#</span> architecture
+        </h2>
+        <div class="prose-minimal" set:html={archHtml} />
+      </section>
+    )}
+
+    {contentHtml && (
+      <section class="space-y-3 pt-6 border-t border-neutral-800/80">
+        <h2 class="font-mono text-xs uppercase tracking-wider text-neutral-500">
+          <span class="text-accent mr-1.5">#</span> deep dive
+        </h2>
+        <div class="prose-minimal" set:html={contentHtml} />
+      </section>
+    )}
+
+    {(prevProj || nextProj) && (
+      <nav aria-label="Project navigation" class="pt-8 border-t border-neutral-800/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {prevProj ? (
+          <SpotlightCard client:load href={`/projects/${prevProj.slug}`} className="p-4">
+            <span class="font-mono text-[11px] text-neutral-500 block mb-1">← previous project</span>
+            <span class="text-sm font-medium text-neutral-200 group-hover:text-accent transition-colors">
+              {prevProj.title.toLowerCase()}
+            </span>
+          </SpotlightCard>
+        ) : (
+          <div />
+        )}
+        {nextProj && (
+          <SpotlightCard client:load href={`/projects/${nextProj.slug}`} className="p-4 sm:text-right">
+            <span class="font-mono text-[11px] text-neutral-500 block mb-1">next project →</span>
+            <span class="text-sm font-medium text-neutral-200 group-hover:text-accent transition-colors">
+              {nextProj.title.toLowerCase()}
+            </span>
+          </SpotlightCard>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>

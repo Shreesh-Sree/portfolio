@@ -27,7 +27,7 @@ const grouped = data.uses.reduce<Record<string, UseItem[]>>((acc, item) => {
     {Object.entries(grouped).map(([category, items]) => (
       <section class="pt-8 first:pt-0 border-t first:border-t-0 border-neutral-800/80">
         <h2 class="font-mono text-xs text-accent mb-4">{category}</h2>
-        <div class="space-y-3">
+        <div class="flex flex-col gap-4">
           {items.map((item) => (
             item.href ? (
               <SpotlightCard client:load href={item.href} className="p-4">

@@ -15,7 +15,7 @@ const data = await getPortfolioData(runtimeEnv);
     </h1>
   </header>
 
-  <div class="space-y-4">
+  <div class="flex flex-col gap-5">
     {data.experiences.map((e) => (
       <SpotlightCard client:load className="p-5">
         <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">

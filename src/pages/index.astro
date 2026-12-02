@@ -20,7 +20,7 @@ const workItems: SectionItem[] = data.experiences.slice(0, 3).map((e) => ({
 
 const projectItems: SectionItem[] = data.projects.slice(0, 3).map((p) => ({
   title: p.title.toLowerCase(),
-  href: p.githubUrl || p.liveUrl || '/projects',
+  href: `/projects/${p.slug}`,
   role: (p.metrics || p.tagline || '').toLowerCase(),
   description: (p.description || '').toLowerCase(),
 }));
