@@ -215,7 +215,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
       </div>
 
       {/* Compact Inline Reader Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3 border-y border-neutral-800/70 font-mono text-xs text-neutral-500">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-neutral-800/70 font-mono text-xs text-neutral-500">
         <div className="flex items-center gap-2">
           <span>{wordCount.toLocaleString()} words</span>
           <span aria-hidden="true">·</span>
