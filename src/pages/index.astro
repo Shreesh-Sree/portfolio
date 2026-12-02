@@ -19,31 +19,30 @@ const workItems: SectionItem[] = data.experiences.slice(0, 3).map((e) => ({
 const projectItems: SectionItem[] = data.projects.slice(0, 3).map((p) => ({
   title: p.title.toLowerCase(),
   href: p.githubUrl || p.liveUrl || '/projects',
-  role: (p.metrics || p.tagline).toLowerCase(),
-  description: p.description.toLowerCase(),
+  role: (p.metrics || p.tagline || '').toLowerCase(),
+  description: (p.description || '').toLowerCase(),
 }));
 
 const links = [
-  { title: 'email', href: `mailto:${data.profile.email}` },
-  { title: 'x.com', href: data.profile.x },
-  { title: 'github', href: data.profile.github },
-  { title: 'linkedin', href: data.profile.linkedin },
-];
+  data.profile.email ? { title: 'email', href: `mailto:${data.profile.email}` } : null,
+  data.profile.x ? { title: 'x.com', href: data.profile.x } : null,
+  data.profile.github ? { title: 'github', href: data.profile.github } : null,
+  data.profile.linkedin ? { title: 'linkedin', href: data.profile.linkedin } : null,
+].filter((l): l is { title: string; href: string } => Boolean(l));
 ---
 
-<BaseLayout title={data.profile.name}>
+<BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`}>
   <header class="mb-16 space-y-4">
     <h1 class="text-5xl font-semibold tracking-tight text-white text-balance mb-4 animate-fade-in">
       <span class="inline-block">
-        <ScrambleText client:load text="sreesanth r" />
+        <ScrambleText client:load text={data.profile.name.toLowerCase()} />
       </span>
     </h1>
     <p class="font-mono text-sm text-gray-500 animate-fade-in">
-      backend &amp; ai systems engineer · chennai, india
+      {data.profile.role.toLowerCase()} · {data.profile.location.toLowerCase()}
     </p>
     <p class="text-pretty max-w-[52ch] animate-fade-in-up text-gray-300 leading-relaxed">
-      co-founder at algoqx. i build distributed backends, sandboxed code execution engines,
-      llm inference infrastructure, and bare-metal kubernetes platforms using go, python, and rust.
+      {data.profile.bio.toLowerCase()}
     </p>
   </header>
 

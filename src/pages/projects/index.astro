@@ -5,15 +5,19 @@ import SectionList, { type SectionItem } from '../../components/SectionList.astr
 import { getPortfolioData } from '../../lib/strapi';
 
 const data = await getPortfolioData();
-const items: SectionItem[] = data.projects.map((p) => ({
-  title: p.title.toLowerCase(),
-  href: p.githubUrl || p.liveUrl || '/projects',
-  role: `${(p.metrics || p.tagline).toLowerCase()} · ${p.tech.join(', ').toLowerCase()}`,
-  description: p.description.toLowerCase(),
-}));
+const items: SectionItem[] = data.projects.map((p) => {
+  const techList = (p.tech ?? []).join(', ').toLowerCase();
+  const baseRole = (p.metrics || p.tagline || '').toLowerCase();
+  return {
+    title: p.title.toLowerCase(),
+    href: p.githubUrl || p.liveUrl || '/projects',
+    role: [baseRole, techList].filter(Boolean).join(' · '),
+    description: (p.description || '').toLowerCase(),
+  };
+});
 ---
 
-<BaseLayout title="projects — Sreesanth R">
+<BaseLayout title={`projects — ${data.profile.name}`} description={data.profile.role}>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
       <span class="font-mono text-accent accent-glow mr-2">#</span>

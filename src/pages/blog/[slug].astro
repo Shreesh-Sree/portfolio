@@ -6,14 +6,14 @@ export async function getStaticPaths() {
   const data = await getPortfolioData();
   return data.thoughts.map((post) => ({
     params: { slug: post.slug },
-    props: { post },
+    props: { post, profile: data.profile },
   }));
 }
 
-const { post } = Astro.props;
+const { post, profile } = Astro.props;
 ---
 
-<BaseLayout title={`${post.title.toLowerCase()} — Sreesanth R`} description={post.excerpt}>
+<BaseLayout title={`${post.title.toLowerCase()} — ${profile.name}`} description={post.excerpt}>
   <article class="space-y-6">
     <a href="/blog" class="inline-block font-mono text-xs text-neutral-500 hover:text-neutral-200 transition-colors">
       ← all posts

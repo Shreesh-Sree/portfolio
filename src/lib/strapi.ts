@@ -1,55 +1,105 @@
-import { fallbackPortfolio, type PortfolioData } from '../data/portfolio';
+export interface Profile {
+  name: string;
+  handle?: string;
+  role: string;
+  location: string;
+  availability?: string;
+  bio: string;
+  email?: string;
+  github?: string;
+  linkedin?: string;
+  x?: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  slug: string;
+  tagline?: string;
+  description: string;
+  metrics?: string;
+  tech?: string[];
+  githubUrl?: string;
+  liveUrl?: string;
+  featured?: boolean;
+}
+
+export interface Experience {
+  id: string;
+  role: string;
+  company: string;
+  period: string;
+  type?: string;
+  summary: string;
+  highlights?: string[];
+}
+
+export interface Thought {
+  id: string;
+  title: string;
+  slug: string;
+  date: string;
+  readTime?: string;
+  excerpt: string;
+  content: string;
+  tags?: string[];
+}
+
+export interface PortfolioData {
+  profile: Profile;
+  projects: Project[];
+  experiences: Experience[];
+  thoughts: Thought[];
+}
 
 const STRAPI_URL = (import.meta.env.STRAPI_API_URL || 'https://cms.stjosephsplacements.in').replace(/\/$/, '');
 const STRAPI_TOKEN = import.meta.env.STRAPI_API_TOKEN || '';
 
-async function fetchStrapiCollection<T>(pluralApiId: string): Promise<T[] | null> {
-  try {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (STRAPI_TOKEN) headers['Authorization'] = `Bearer ${STRAPI_TOKEN}`;
-
-    const res = await fetch(`${STRAPI_URL}/api/${pluralApiId}?pagination[pageSize]=50&sort=createdAt:desc`, {
-      headers,
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { data?: T[] };
-    return Array.isArray(json.data) && json.data.length > 0 ? json.data : null;
-  } catch {
-    return null;
-  }
+function buildHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (STRAPI_TOKEN) headers['Authorization'] = `Bearer ${STRAPI_TOKEN}`;
+  return headers;
 }
 
-async function fetchStrapiSingle<T>(singularApiId: string): Promise<Partial<T> | null> {
-  try {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (STRAPI_TOKEN) headers['Authorization'] = `Bearer ${STRAPI_TOKEN}`;
-
-    const res = await fetch(`${STRAPI_URL}/api/${singularApiId}`, {
-      headers,
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { data?: Partial<T> | null };
-    return json.data ?? null;
-  } catch {
-    return null;
+async function fetchStrapiCollection<T>(pluralApiId: string): Promise<T[]> {
+  const res = await fetch(`${STRAPI_URL}/api/${pluralApiId}?pagination[pageSize]=50&sort=createdAt:desc`, {
+    headers: buildHeaders(),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) {
+    throw new Error(`Strapi request failed for /api/${pluralApiId}: HTTP ${res.status}`);
   }
+  const json = (await res.json()) as { data?: T[] };
+  return Array.isArray(json.data) ? json.data : [];
+}
+
+async function fetchStrapiSingle<T>(singularApiId: string): Promise<T> {
+  const res = await fetch(`${STRAPI_URL}/api/${singularApiId}`, {
+    headers: buildHeaders(),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) {
+    throw new Error(`Strapi request failed for /api/${singularApiId}: HTTP ${res.status}`);
+  }
+  const json = (await res.json()) as { data?: T | null };
+  if (!json.data) {
+    throw new Error(`Strapi /api/${singularApiId} returned empty data. Please fill and save it in Strapi Admin.`);
+  }
+  return json.data;
 }
 
 export async function getPortfolioData(): Promise<PortfolioData> {
   const [profile, projects, experiences, thoughts] = await Promise.all([
-    fetchStrapiSingle<PortfolioData['profile']>('profile'),
-    fetchStrapiCollection<PortfolioData['projects'][number]>('projects'),
-    fetchStrapiCollection<PortfolioData['experiences'][number]>('works'),
-    fetchStrapiCollection<PortfolioData['thoughts'][number]>('posts'),
+    fetchStrapiSingle<Profile>('profile'),
+    fetchStrapiCollection<Project>('projects'),
+    fetchStrapiCollection<Experience>('works'),
+    fetchStrapiCollection<Thought>('posts'),
   ]);
 
   return {
-    ...fallbackPortfolio,
-    profile: profile ? { ...fallbackPortfolio.profile, ...profile } : fallbackPortfolio.profile,
-    projects: projects ?? fallbackPortfolio.projects,
-    experiences: experiences ?? fallbackPortfolio.experiences,
-    thoughts: thoughts ?? fallbackPortfolio.thoughts,
+    profile,
+    projects,
+    experiences,
+    thoughts,
   };
 }

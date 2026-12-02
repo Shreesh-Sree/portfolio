@@ -10,11 +10,11 @@ const items: SectionItem[] = data.experiences.map((e) => ({
   href: '/work',
   role: e.role.toLowerCase(),
   period: e.period.toLowerCase(),
-  description: `${e.summary.toLowerCase()} ${e.highlights.map((h) => `— ${h.toLowerCase()}`).join(' ')}`,
+  description: `${e.summary.toLowerCase()} ${(e.highlights ?? []).map((h) => `— ${h.toLowerCase()}`).join(' ')}`.trim(),
 }));
 ---
 
-<BaseLayout title="work — Sreesanth R">
+<BaseLayout title={`work — ${data.profile.name}`} description={data.profile.role}>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
       <span class="font-mono text-accent accent-glow mr-2">#</span>
