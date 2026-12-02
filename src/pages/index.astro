@@ -2,9 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrambleText from '../components/ScrambleText';
 import SectionList, { type SectionItem } from '../components/SectionList.astro';
-import { getPortfolioData } from '../lib/strapi';
+import { getPortfolioData, type RuntimeEnv } from '../lib/strapi';
 
-const data = await getPortfolioData();
+const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
+const data = await getPortfolioData(runtimeEnv);
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
 
@@ -26,7 +27,7 @@ const projectItems: SectionItem[] = data.projects.slice(0, 3).map((p) => ({
 const links = data.site.socialLinks ?? [];
 ---
 
-<BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`} site={data.site}>
+<BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`} site={data.site} profile={data.profile}>
   <header class="mb-16 space-y-4">
     <h1 class="text-5xl font-semibold tracking-tight text-white text-balance mb-4 animate-fade-in">
       <span class="inline-block">
@@ -49,7 +50,7 @@ const links = data.site.socialLinks ?? [];
     </p>
   </header>
 
-  <section class="mb-12 animate-fade-in-up">
+  <section class="mb-14 animate-fade-in-up">
     <div class="flex items-baseline justify-between mb-6">
       <h2 class="text-2xl font-semibold flex items-center text-white">
         <span class="font-mono text-accent mr-2">#</span> {data.site.blogHeading}
@@ -95,7 +96,7 @@ const links = data.site.socialLinks ?? [];
     viewAllText={data.site.projectsViewAllText}
   />
 
-  <section class="animate-fade-in-up mt-4 pt-10 pb-16 border-t border-neutral-800">
+  <section class="animate-fade-in-up pt-10 border-t border-neutral-800/80">
     <h2 class="text-2xl font-semibold mb-6 flex items-center text-white">
       <span class="font-mono text-accent mr-2">#</span> {data.site.elsewhereHeading}
     </h2>

@@ -1,14 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ScrambleText from '../../components/ScrambleText';
-import { getPortfolioData } from '../../lib/strapi';
+import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
-const data = await getPortfolioData();
+const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
+const data = await getPortfolioData(runtimeEnv);
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
 ---
 
-<BaseLayout title={`${data.site.blogHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site}>
+<BaseLayout title={`${data.site.blogHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site} profile={data.profile}>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
       <span class="font-mono text-accent mr-2">#</span>

@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPortfolioData } from '../../lib/strapi';
+import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const { slug } = Astro.params;
-const data = await getPortfolioData();
+const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
+const data = await getPortfolioData(runtimeEnv);
 const post = data.thoughts.find((p) => p.slug === slug);
 
 if (!post) {
@@ -13,7 +14,7 @@ if (!post) {
 const profile = data.profile;
 ---
 
-<BaseLayout title={`${post.title.toLowerCase()} — ${profile.name}`} description={post.excerpt} site={data.site}>
+<BaseLayout title={`${post.title.toLowerCase()} — ${profile.name}`} description={post.excerpt} site={data.site} profile={data.profile}>
   <article class="space-y-6">
     <a href="/blog" class="inline-block font-mono text-xs text-neutral-500 hover:text-neutral-200 transition-colors">
       {data.site.blogBackText}

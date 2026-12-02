@@ -4,10 +4,19 @@
   "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "placement": {
+    "mode": "smart"
+  },
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist"
   },
+  "kv_namespaces": [
+    {
+      "binding": "PORTFOLIO_CACHE",
+      "id": "47b9cd37b1aa461ebaa6c02d45237f8d"
+    }
+  ],
   "observability": {
     "enabled": true
   },

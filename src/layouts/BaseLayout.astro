@@ -1,16 +1,17 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import KeyboardNav from '../components/KeyboardNav';
-import type { SiteConfig } from '../lib/strapi';
+import type { Profile, SiteConfig } from '../lib/strapi';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
   site: SiteConfig;
+  profile?: Profile;
 }
 
-const { title, description = '', site } = Astro.props;
+const { title, description = '', site, profile } = Astro.props;
 
 const path = Astro.url.pathname;
 const nav = site.navItems ?? [];
@@ -30,18 +31,18 @@ const nav = site.navItems ?? [];
     />
     <ClientRouter />
   </head>
-  <body class="min-h-screen bg-[#111111] text-[#d1d5db] antialiased">
+  <body class="min-h-screen bg-[#111111] text-[#d1d5db] antialiased flex flex-col">
     <KeyboardNav client:load />
-    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <nav class="flex items-center justify-between mb-12 text-sm">
-        <div class="flex space-x-1 sm:space-x-4">
+    <div class="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14 flex-1 flex flex-col">
+      <nav class="flex items-center justify-between mb-14 text-sm">
+        <div class="flex flex-wrap gap-x-3 gap-y-1 sm:gap-x-5">
           {nav.map((item) => {
             const active = item.href === '/' ? path === '/' : path.startsWith(item.href);
             return (
               <a
                 href={item.href}
                 class:list={[
-                  'hover:text-accent transition-colors duration-200 py-2 px-1.5 sm:px-0 sm:py-0',
+                  'hover:text-accent transition-colors duration-200 py-1',
                   active && 'text-white',
                 ]}
               >
@@ -53,12 +54,18 @@ const nav = site.navItems ?? [];
         </div>
       </nav>
 
-      <main>
+      <main class="flex-1">
         <slot />
       </main>
 
-      {(site.footerPrefix || site.footerLinkLabel) && (
-        <footer class="mt-16 pt-6 border-t border-neutral-800 font-mono text-xs text-neutral-500 flex flex-wrap items-center justify-between gap-2">
+      <footer class="mt-16 pt-8 border-t border-neutral-800/80 font-mono text-xs text-neutral-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {profile && (
+          <span>
+            {profile.name.toLowerCase()}
+            {profile.location ? ` · ${profile.location.toLowerCase()}` : ''}
+          </span>
+        )}
+        {(site.footerPrefix || site.footerLinkLabel) && (
           <span>
             {site.footerPrefix ? `${site.footerPrefix} ` : ''}
             {site.footerLinkLabel && site.footerLinkHref ? (
@@ -74,8 +81,8 @@ const nav = site.navItems ?? [];
               site.footerLinkLabel
             )}
           </span>
-        </footer>
-      )}
+        )}
+      </footer>
     </div>
   </body>
 </html>

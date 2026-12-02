@@ -80,19 +80,46 @@ export interface PortfolioData {
   thoughts: Thought[];
 }
 
-const runtimeEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
-const STRAPI_URL = (import.meta.env.STRAPI_API_URL || runtimeEnv.STRAPI_API_URL || 'https://cms.stjosephsplacements.in').replace(/\/$/, '');
-const STRAPI_TOKEN = import.meta.env.STRAPI_API_TOKEN || runtimeEnv.STRAPI_API_TOKEN || '';
-
-function buildHeaders(): Record<string, string> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (STRAPI_TOKEN) headers['Authorization'] = `Bearer ${STRAPI_TOKEN}`;
-  return headers;
+export interface KVLike {
+  get<T = unknown>(key: string, type: 'json'): Promise<T | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  delete(key: string): Promise<void>;
 }
 
-async function fetchStrapiCollection<T>(pluralApiId: string): Promise<T[]> {
-  const res = await fetch(`${STRAPI_URL}/api/${pluralApiId}?pagination[pageSize]=50&sort=createdAt:desc`, {
-    headers: buildHeaders(),
+export interface RuntimeEnv {
+  STRAPI_API_URL?: string;
+  STRAPI_API_TOKEN?: string;
+  REVALIDATE_SECRET?: string;
+  PORTFOLIO_CACHE?: KVLike;
+}
+
+export const PORTFOLIO_CACHE_KEY = 'portfolio:data:v1';
+
+const processEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+
+function resolveStrapiConfig(runtimeEnv?: RuntimeEnv) {
+  const url = (
+    runtimeEnv?.STRAPI_API_URL ||
+    import.meta.env.STRAPI_API_URL ||
+    processEnv.STRAPI_API_URL ||
+    'https://cms.stjosephsplacements.in'
+  ).replace(/\/$/, '');
+
+  const token =
+    runtimeEnv?.STRAPI_API_TOKEN ||
+    import.meta.env.STRAPI_API_TOKEN ||
+    processEnv.STRAPI_API_TOKEN ||
+    '';
+
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  return { url, headers };
+}
+
+async function fetchStrapiCollection<T>(pluralApiId: string, cfg: { url: string; headers: Record<string, string> }): Promise<T[]> {
+  const res = await fetch(`${cfg.url}/api/${pluralApiId}?pagination[pageSize]=50&sort=createdAt:desc`, {
+    headers: cfg.headers,
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) {
@@ -102,9 +129,9 @@ async function fetchStrapiCollection<T>(pluralApiId: string): Promise<T[]> {
   return Array.isArray(json.data) ? json.data : [];
 }
 
-async function fetchStrapiSingle<T>(singularApiId: string): Promise<T> {
-  const res = await fetch(`${STRAPI_URL}/api/${singularApiId}`, {
-    headers: buildHeaders(),
+async function fetchStrapiSingle<T>(singularApiId: string, cfg: { url: string; headers: Record<string, string> }): Promise<T> {
+  const res = await fetch(`${cfg.url}/api/${singularApiId}`, {
+    headers: cfg.headers,
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) {
@@ -117,20 +144,39 @@ async function fetchStrapiSingle<T>(singularApiId: string): Promise<T> {
   return json.data;
 }
 
-export async function getPortfolioData(): Promise<PortfolioData> {
+export async function fetchFreshPortfolioData(runtimeEnv?: RuntimeEnv): Promise<PortfolioData> {
+  const cfg = resolveStrapiConfig(runtimeEnv);
   const [site, profile, projects, experiences, thoughts] = await Promise.all([
-    fetchStrapiSingle<SiteConfig>('site'),
-    fetchStrapiSingle<Profile>('profile'),
-    fetchStrapiCollection<Project>('projects'),
-    fetchStrapiCollection<Experience>('works'),
-    fetchStrapiCollection<Thought>('posts'),
+    fetchStrapiSingle<SiteConfig>('site', cfg),
+    fetchStrapiSingle<Profile>('profile', cfg),
+    fetchStrapiCollection<Project>('projects', cfg),
+    fetchStrapiCollection<Experience>('works', cfg),
+    fetchStrapiCollection<Thought>('posts', cfg),
   ]);
 
-  return {
-    site,
-    profile,
-    projects,
-    experiences,
-    thoughts,
-  };
+  return { site, profile, projects, experiences, thoughts };
+}
+
+export async function getPortfolioData(runtimeEnv?: RuntimeEnv): Promise<PortfolioData> {
+  const kv = runtimeEnv?.PORTFOLIO_CACHE;
+  if (kv) {
+    try {
+      const cached = await kv.get<PortfolioData>(PORTFOLIO_CACHE_KEY, 'json');
+      if (cached) return cached;
+    } catch {
+      // Fall through to origin fetch if KV read fails
+    }
+  }
+
+  const fresh = await fetchFreshPortfolioData(runtimeEnv);
+
+  if (kv) {
+    try {
+      await kv.put(PORTFOLIO_CACHE_KEY, JSON.stringify(fresh), { expirationTtl: 300 });
+    } catch {
+      // Non-fatal if KV write fails
+    }
+  }
+
+  return fresh;
 }
