@@ -2,15 +2,15 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPortfolioData } from '../../lib/strapi';
 
-export async function getStaticPaths() {
-  const data = await getPortfolioData();
-  return data.thoughts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post, profile: data.profile },
-  }));
+const { slug } = Astro.params;
+const data = await getPortfolioData();
+const post = data.thoughts.find((p) => p.slug === slug);
+
+if (!post) {
+  return Astro.redirect('/blog');
 }
 
-const { post, profile } = Astro.props;
+const profile = data.profile;
 ---
 
 <BaseLayout title={`${post.title.toLowerCase()} — ${profile.name}`} description={post.excerpt}>

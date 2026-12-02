@@ -52,8 +52,9 @@ export interface PortfolioData {
   thoughts: Thought[];
 }
 
-const STRAPI_URL = (import.meta.env.STRAPI_API_URL || 'https://cms.stjosephsplacements.in').replace(/\/$/, '');
-const STRAPI_TOKEN = import.meta.env.STRAPI_API_TOKEN || '';
+const runtimeEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+const STRAPI_URL = (import.meta.env.STRAPI_API_URL || runtimeEnv.STRAPI_API_URL || 'https://cms.stjosephsplacements.in').replace(/\/$/, '');
+const STRAPI_TOKEN = import.meta.env.STRAPI_API_TOKEN || runtimeEnv.STRAPI_API_TOKEN || '';
 
 function buildHeaders(): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
