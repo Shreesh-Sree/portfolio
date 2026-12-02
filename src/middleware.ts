@@ -7,6 +7,9 @@ export const onRequest = defineMiddleware(async (_context, next) => {
   headers.set('X-Frame-Options', 'DENY');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (headers.get('content-type')?.includes('text/html')) {
+    headers.set('Cache-Control', 'no-store, max-age=0');
+  }
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
