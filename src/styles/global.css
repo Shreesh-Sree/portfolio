@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('/fonts/DepartureMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Satoshi', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-background: #111111;
   --color-foreground: #d1d5db;
   --color-accent: #ff6b35;
@@ -11,9 +20,13 @@
   html {
     background-color: #111111;
     color: #d1d5db;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'Satoshi', ui-sans-serif, system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   ::selection {
