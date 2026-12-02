@@ -22,6 +22,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
   const [focusMode, setFocusMode] = useState(false);
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [lightboxSrc, setLightboxSrc] = useState<{ src: string; alt: string } | null>(null);
+  const [zoom, setZoom] = useState(1);
 
   // Scroll progress tracking
   useEffect(() => {
@@ -157,6 +158,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
       img.dataset.lightboxAttached = 'true';
       img.style.cursor = 'zoom-in';
       img.addEventListener('click', () => {
+        setZoom(1);
         setLightboxSrc({ src: img.src, alt: img.alt || '' });
       });
     });
@@ -347,19 +349,77 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
         </div>
       </div>
 
-      {/* Image Lightbox Modal */}
+      {/* Interactive Image Lightbox with Zoom Controls */}
       {lightboxSrc && (
         <div
           onClick={() => setLightboxSrc(null)}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
-          <img
-            src={lightboxSrc.src}
-            alt={lightboxSrc.alt}
-            className="max-w-full max-h-[90vh] rounded-xl border border-neutral-800 shadow-2xl"
-          />
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mb-3 flex flex-wrap items-center gap-2 rounded-full border border-neutral-800 bg-[#141414]/95 px-3 py-1.5 font-mono text-xs text-neutral-300"
+          >
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
+              className="px-2 py-0.5 rounded hover:bg-neutral-800 hover:text-accent transition-colors"
+              aria-label="Zoom out"
+            >
+              −
+            </button>
+            <span className="min-w-[4ch] text-center text-accent">{Math.round(zoom * 100)}%</span>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
+              className="px-2 py-0.5 rounded hover:bg-neutral-800 hover:text-accent transition-colors"
+              aria-label="Zoom in"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom(1)}
+              className="px-2 py-0.5 rounded hover:bg-neutral-800 hover:text-accent transition-colors"
+            >
+              reset
+            </button>
+            <a
+              href={lightboxSrc.src}
+              target="_blank"
+              rel="noreferrer"
+              className="px-2 py-0.5 rounded hover:bg-neutral-800 hover:text-accent transition-colors"
+            >
+              original ↗
+            </a>
+            <button
+              type="button"
+              onClick={() => setLightboxSrc(null)}
+              className="px-2 py-0.5 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            >
+              esc ✕
+            </button>
+          </div>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-[92vw] max-h-[78vh] overflow-auto rounded-xl border border-neutral-800 bg-[#0d0d0d] p-2"
+          >
+            <img
+              src={lightboxSrc.src}
+              alt={lightboxSrc.alt}
+              onClick={() => setZoom((z) => (z === 1 ? 1.75 : 1))}
+              style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
+              className="max-w-full max-h-[74vh] object-contain transition-transform duration-200 cursor-zoom-in"
+            />
+          </div>
+
+          {lightboxSrc.alt && (
+            <p className="mt-3 font-mono text-xs text-neutral-400 text-center max-w-[70ch]">
+              {lightboxSrc.alt}
+            </p>
+          )}
         </div>
       )}
     </>

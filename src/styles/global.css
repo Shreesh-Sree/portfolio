@@ -25,6 +25,7 @@
     -webkit-font-smoothing: antialiased;
     scrollbar-width: thin;
     scrollbar-color: #262626 #111111;
+    overflow-x: clip;
   }
 
   body {
@@ -77,6 +78,8 @@
 }
 
 .prose-minimal {
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   font-size: 15.5px;
   line-height: 1.75;
@@ -200,6 +203,9 @@
 }
 
 .prose-minimal .code-block-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin: 1.5rem 0;
   border-radius: 0.75rem;
   border: 1px solid #262626;
@@ -240,6 +246,7 @@
 
 .prose-minimal pre {
   position: relative;
+  width: 100%;
   max-width: 100%;
   background-color: #0d0d0d;
   border: 0;
@@ -247,6 +254,7 @@
   padding: 1rem;
   margin: 0;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .prose-minimal pre code {
