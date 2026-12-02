@@ -33,6 +33,19 @@
     background-color: rgba(196, 181, 253, 0.25);
     color: #fff;
   }
+
+  :focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-fade-in,
+  .animate-fade-in-up {
+    animation: none !important;
+  }
 }
 
 @keyframes fadeIn {

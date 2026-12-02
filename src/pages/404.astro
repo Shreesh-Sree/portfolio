@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPortfolioData, type RuntimeEnv } from '../lib/strapi';
+
+const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
+const data = await getPortfolioData(runtimeEnv);
+---
+
+<BaseLayout title={`404 — ${data.profile.name}`} description="page not found" site={data.site} profile={data.profile}>
+  <section class="py-16 space-y-4">
+    <p class="font-mono text-sm text-accent"># 404</p>
+    <h1 class="text-3xl font-semibold tracking-tight text-white">page not found</h1>
+    <p class="text-sm text-gray-400">the route you requested does not exist or was moved.</p>
+    <a
+      href="/"
+      class="inline-block mt-2 font-mono text-xs text-accent hover:underline"
+    >
+      ← back home
+    </a>
+  </section>
+</BaseLayout>

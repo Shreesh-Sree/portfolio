@@ -10,10 +10,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  headers.set('X-Permitted-Cross-Domain-Policies', 'none');
+
+  if (headers.get('content-type')?.includes('text/html') && !path.startsWith('/oauth/')) {
+    headers.set(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://api.fontshare.com; font-src 'self' https://cdn.fontshare.com https://api.fontshare.com data:; img-src 'self' https: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    );
+  }
 
   if (path.startsWith('/_astro/') || path.startsWith('/fonts/')) {
     headers.set('Cache-Control', 'public, max-age=31536000, immutable');
-  } else if (path === '/sitemap.xml' || path === '/robots.txt' || path === '/rss.xml' || path === '/favicon.svg') {
+  } else if (
+    path === '/sitemap.xml' ||
+    path === '/robots.txt' ||
+    path === '/rss.xml' ||
+    path === '/llms.txt' ||
+    path === '/og.svg' ||
+    path === '/manifest.webmanifest' ||
+    path === '/favicon.svg'
+  ) {
     headers.set('Cache-Control', 'public, max-age=300');
   } else if (headers.get('content-type')?.includes('text/html')) {
     headers.set('Cache-Control', 'no-store, max-age=0');
