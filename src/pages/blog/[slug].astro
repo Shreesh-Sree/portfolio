@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPortfolioData } from '../../lib/strapi';
+
+export async function getStaticPaths() {
+  const data = await getPortfolioData();
+  return data.thoughts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+---
+
+<BaseLayout title={`${post.title.toLowerCase()} — Sreesanth R`} description={post.excerpt}>
+  <article class="space-y-6">
+    <a href="/blog" class="inline-block font-mono text-xs text-neutral-500 hover:text-neutral-200 transition-colors">
+      ← all posts
+    </a>
+    <header class="space-y-2 border-b border-neutral-800 pb-5">
+      <div class="font-mono text-xs text-neutral-500">
+        {post.date} · {post.readTime}
+      </div>
+      <h1 class="text-xl font-semibold tracking-tight text-neutral-100">{post.title.toLowerCase()}</h1>
+    </header>
+    <div class="space-y-4 text-[15px] leading-relaxed text-neutral-300">
+      <p>{post.content}</p>
+    </div>
+  </article>
+</BaseLayout>

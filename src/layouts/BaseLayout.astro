@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import KeyboardNav from '../components/KeyboardNav';
 import '../styles/global.css';
 
 interface Props {
@@ -8,9 +9,17 @@ interface Props {
 }
 
 const {
-  title = 'Sreesanth R (Shreesh) — Backend Systems & AI Engineer',
-  description = 'Co-Founder at AlgoQX. Backend systems, distributed microservices, LLM inference, and cloud-native infrastructure.',
+  title = 'Sreesanth R',
+  description = 'Backend & AI systems engineer · Chennai, India.',
 } = Astro.props;
+
+const path = Astro.url.pathname;
+const nav = [
+  { key: 'h', label: 'home', href: '/' },
+  { key: 'b', label: 'blog', href: '/blog' },
+  { key: 'w', label: 'work', href: '/work' },
+  { key: 'p', label: 'projects', href: '/projects' },
+];
 ---
 
 <!doctype html>
@@ -23,43 +32,34 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <ClientRouter />
   </head>
-  <body class="min-h-screen bg-[#09090b] text-zinc-100 antialiased">
-    <div class="mx-auto max-w-3xl px-5 py-8 sm:px-6 sm:py-12">
-      <header class="mb-14 flex items-center justify-between border-b border-zinc-800/80 pb-5">
-        <a href="/" class="font-mono text-sm font-medium tracking-tight text-zinc-100 hover:text-emerald-400 transition-colors">
-          ~/shreesh
-        </a>
-        <nav class="flex items-center gap-5 text-sm text-zinc-400">
-          <a href="/works" class="hover:text-zinc-100 transition-colors">works</a>
-          <a href="/thoughts" class="hover:text-zinc-100 transition-colors">thoughts</a>
-          <a
-            href="https://github.com/Shreesh-Sree"
-            target="_blank"
-            rel="noreferrer"
-            class="hover:text-zinc-100 transition-colors font-mono text-xs"
-          >
-            github ↗
-          </a>
-        </nav>
-      </header>
+  <body class="min-h-screen bg-[#111111] text-[#ededed] antialiased">
+    <KeyboardNav client:load />
+    <div class="mx-auto max-w-2xl px-6 py-12 sm:py-16">
+      <nav class="mb-12 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-neutral-400">
+        {nav.map((item) => {
+          const active = item.href === '/' ? path === '/' : path.startsWith(item.href);
+          return (
+            <a
+              href={item.href}
+              class:list={[
+                'transition-colors hover:text-neutral-100',
+                active ? 'text-neutral-100' : 'text-neutral-400',
+              ]}
+            >
+              <span class="font-mono text-xs text-neutral-500">[{item.key}]</span> {item.label}
+            </a>
+          );
+        })}
+      </nav>
 
       <main>
         <slot />
       </main>
-
-      <footer class="mt-20 border-t border-zinc-800/80 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500 font-mono">
-        <span>© {new Date().getFullYear()} Sreesanth R · Chennai, IN</span>
-        <div class="flex items-center gap-4">
-          <a href="mailto:shreesh.exe22@gmail.com" class="hover:text-zinc-300 transition-colors">email</a>
-          <a href="https://github.com/Shreesh-Sree" target="_blank" rel="noreferrer" class="hover:text-zinc-300 transition-colors">github</a>
-          <a href="https://linkedin.com/in/shreesh-sree" target="_blank" rel="noreferrer" class="hover:text-zinc-300 transition-colors">linkedin</a>
-        </div>
-      </footer>
     </div>
   </body>
 </html>

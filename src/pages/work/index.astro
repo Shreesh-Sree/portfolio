@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPortfolioData } from '../../lib/strapi';
+
+const data = await getPortfolioData();
+---
+
+<BaseLayout title="work — Sreesanth R">
+  <section class="space-y-8">
+    <h1 class="text-xl font-semibold text-neutral-100">
+      <span class="font-mono text-emerald-400">*</span> work
+    </h1>
+    <div class="space-y-8">
+      {data.experiences.map((exp) => (
+        <div class="space-y-2">
+          <div class="text-base font-medium text-neutral-100">{exp.company.toLowerCase()}</div>
+          <div class="font-mono text-xs text-neutral-500">
+            {exp.role.toLowerCase()} · {exp.period.toLowerCase()}
+          </div>
+          <p class="text-sm text-neutral-300 leading-relaxed">{exp.summary.toLowerCase()}</p>
+          <ul class="space-y-1 pt-1 text-sm text-neutral-400">
+            {exp.highlights.map((h) => (
+              <li class="flex items-start gap-2">
+                <span class="font-mono text-emerald-400">-</span>
+                <span>{h.toLowerCase()}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

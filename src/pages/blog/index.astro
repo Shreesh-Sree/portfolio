@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPortfolioData } from '../../lib/strapi';
+
+const data = await getPortfolioData();
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
+---
+
+<BaseLayout title="blog — Sreesanth R">
+  <section class="space-y-6">
+    <h1 class="text-xl font-semibold text-neutral-100">
+      <span class="font-mono text-emerald-400">*</span> blog
+    </h1>
+    <div class="space-y-4">
+      {data.thoughts.map((post) => (
+        <a href={`/blog/${post.slug}`} class="group block space-y-1">
+          <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-5 text-sm">
+            <span class="w-28 shrink-0 font-mono text-xs text-neutral-500">{formatDate(post.date)}</span>
+            <span class="font-medium text-neutral-200 group-hover:text-neutral-100 group-hover:underline underline-offset-4 decoration-neutral-600">
+              {post.title.toLowerCase()}
+            </span>
+          </div>
+          <p class="sm:pl-[132px] text-xs text-neutral-400">{post.excerpt.toLowerCase()}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
