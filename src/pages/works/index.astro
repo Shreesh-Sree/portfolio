@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorksGrid from '../../components/WorksGrid';
+import { getPortfolioData } from '../../lib/payload';
+
+const data = await getPortfolioData();
+---
+
+<BaseLayout title="Works — Sreesanth R">
+  <div class="space-y-6">
+    <div>
+      <h1 class="text-xl font-semibold text-zinc-100">Works</h1>
+      <p class="mt-1 text-sm text-zinc-400">
+        Distributed systems, AI infrastructure, and production platforms.
+      </p>
+    </div>
+    <WorksGrid client:load projects={data.projects} />
+  </div>
+</BaseLayout>

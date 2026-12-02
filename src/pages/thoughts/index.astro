@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPortfolioData } from '../../lib/payload';
+
+const data = await getPortfolioData();
+---
+
+<BaseLayout title="Thoughts — Sreesanth R">
+  <div class="space-y-6">
+    <div>
+      <h1 class="text-xl font-semibold text-zinc-100">Thoughts</h1>
+      <p class="mt-1 text-sm text-zinc-400">
+        Engineering notes on Go, distributed systems, Linux infra, and AI.
+      </p>
+    </div>
+    <div class="divide-y divide-zinc-800/70 rounded-xl border border-zinc-800/80 bg-zinc-900/30">
+      {data.thoughts.map((post) => (
+        <a
+          href={`/thoughts/${post.slug}`}
+          class="block p-4 hover:bg-zinc-900/80 transition-colors"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+            <h2 class="text-sm font-medium text-zinc-100">{post.title}</h2>
+            <span class="font-mono text-xs text-zinc-500">{post.date} · {post.readTime}</span>
+          </div>
+          <p class="mt-1 text-xs text-zinc-400">{post.excerpt}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero';
+import WorksGrid from '../components/WorksGrid';
+import { getPortfolioData } from '../lib/payload';
+
+const data = await getPortfolioData();
+const featured = data.projects.filter((p) => p.featured);
+---
+
+<BaseLayout>
+  <Hero
+    client:load
+    name={data.profile.name}
+    handle={data.profile.handle}
+    role={data.profile.role}
+    status={data.profile.status}
+    bio={data.profile.bio}
+    email={data.profile.email}
+    github={data.profile.github}
+  />
+
+  <section class="mt-16 space-y-5">
+    <div class="flex items-center justify-between">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-zinc-500">
+        01 / works
+      </h2>
+      <a href="/works" class="font-mono text-xs text-zinc-400 hover:text-zinc-100 transition-colors">
+        view all →
+      </a>
+    </div>
+    <WorksGrid client:visible projects={featured} />
+  </section>
+
+  <section class="mt-16 space-y-5">
+    <h2 class="font-mono text-xs uppercase tracking-wider text-zinc-500">
+      02 / experience
+    </h2>
+    <div class="space-y-6 border-l border-zinc-800 pl-4">
+      {data.experiences.map((exp) => (
+        <div class="relative">
+          <span class="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full border border-zinc-700 bg-zinc-950" />
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+            <h3 class="font-medium text-zinc-100">
+              {exp.role} <span class="text-zinc-500">@ {exp.company}</span>
+            </h3>
+            <span class="font-mono text-xs text-zinc-500">{exp.period}</span>
+          </div>
+          <p class="mt-1.5 text-sm text-zinc-400 leading-relaxed">{exp.summary}</p>
+          <ul class="mt-2 space-y-1 text-xs text-zinc-400/90">
+            {exp.highlights.map((h) => (
+              <li class="flex items-start gap-2">
+                <span class="font-mono text-emerald-500/80">›</span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="mt-16 space-y-5">
+    <h2 class="font-mono text-xs uppercase tracking-wider text-zinc-500">
+      03 / tech stack
+    </h2>
+    <div class="grid gap-3 sm:grid-cols-2">
+      {data.techStack.map((group) => (
+        <div class="rounded-xl border border-zinc-800/80 bg-zinc-900/30 p-3.5">
+          <div class="font-mono text-xs text-zinc-400 mb-2">{group.category}</div>
+          <div class="flex flex-wrap gap-1.5">
+            {group.items.map((item) => (
+              <span class="rounded-md border border-zinc-800 bg-zinc-950/60 px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="mt-16 space-y-5">
+    <div class="flex items-center justify-between">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-zinc-500">
+        04 / thoughts
+      </h2>
+      <a href="/thoughts" class="font-mono text-xs text-zinc-400 hover:text-zinc-100 transition-colors">
+        all posts →
+      </a>
+    </div>
+    <div class="divide-y divide-zinc-800/70 rounded-xl border border-zinc-800/80 bg-zinc-900/30">
+      {data.thoughts.map((post) => (
+        <a
+          href={`/thoughts/${post.slug}`}
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 hover:bg-zinc-900/80 transition-colors"
+        >
+          <div>
+            <h3 class="text-sm font-medium text-zinc-100">{post.title}</h3>
+            <p class="mt-0.5 text-xs text-zinc-400 line-clamp-1">{post.excerpt}</p>
+          </div>
+          <span class="shrink-0 font-mono text-xs text-zinc-500">
+            {post.date} · {post.readTime}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
