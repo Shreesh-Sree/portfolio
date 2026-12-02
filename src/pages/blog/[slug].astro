@@ -44,6 +44,7 @@ const articleJsonLd = {
   tags={post.tags ?? []}
   jsonLd={articleJsonLd}
 >
+  <div id="read-progress" class="fixed top-0 left-0 h-[2px] w-0 bg-accent z-50 transition-[width] duration-75" aria-hidden="true"></div>
   <article class="space-y-6">
     <a href="/blog" class="inline-block font-mono text-xs text-neutral-500 hover:text-accent transition-colors">
       {data.site.blogBackText}
@@ -65,4 +66,15 @@ const articleJsonLd = {
     </header>
     <div class="prose-minimal" set:html={renderedContent} />
   </article>
+  <script>
+    const updateProgress = () => {
+      const bar = document.getElementById('read-progress');
+      if (!bar) return;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      bar.style.width = max > 0 ? `${Math.min(100, (window.scrollY / max) * 100)}%` : '0%';
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    document.addEventListener('astro:page-load', updateProgress);
+  </script>
 </BaseLayout>

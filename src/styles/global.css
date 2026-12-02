@@ -23,6 +23,16 @@
     font-family: 'Satoshi', ui-sans-serif, system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    scrollbar-width: thin;
+    scrollbar-color: #262626 #111111;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 35% at 50% -10%, rgba(196, 181, 253, 0.07), transparent 70%),
+      radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px;
+    background-position: 0 0, 0 0;
   }
 
   code, pre, .font-mono {
