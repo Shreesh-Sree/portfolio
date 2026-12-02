@@ -56,6 +56,32 @@ export interface SocialLink {
   href: string;
 }
 
+export interface NowItem {
+  title: string;
+  detail: string;
+}
+
+export interface NowConfig {
+  updatedLabel: string;
+  location?: string;
+  focus: string;
+  items?: NowItem[];
+}
+
+export interface UseItem {
+  id: string;
+  category: string;
+  name: string;
+  detail?: string;
+  href?: string;
+}
+
+export interface StackCategory {
+  id: string;
+  category: string;
+  items: string[];
+}
+
 export interface SiteConfig {
   navItems: NavItem[];
   blogHeading: string;
@@ -65,6 +91,12 @@ export interface SiteConfig {
   workViewAllText: string;
   projectsHeading: string;
   projectsViewAllText: string;
+  nowHeading?: string;
+  nowViewAllText?: string;
+  stackHeading?: string;
+  stackViewAllText?: string;
+  usesHeading?: string;
+  usesViewAllText?: string;
   elsewhereHeading: string;
   socialLinks: SocialLink[];
   footerPrefix?: string;
@@ -75,9 +107,12 @@ export interface SiteConfig {
 export interface PortfolioData {
   site: SiteConfig;
   profile: Profile;
+  now: NowConfig;
   projects: Project[];
   experiences: Experience[];
   thoughts: Thought[];
+  uses: UseItem[];
+  stacks: StackCategory[];
 }
 
 export interface KVLike {
@@ -146,15 +181,18 @@ async function fetchStrapiSingle<T>(singularApiId: string, cfg: { url: string; h
 
 export async function fetchFreshPortfolioData(runtimeEnv?: RuntimeEnv): Promise<PortfolioData> {
   const cfg = resolveStrapiConfig(runtimeEnv);
-  const [site, profile, projects, experiences, thoughts] = await Promise.all([
+  const [site, profile, now, projects, experiences, thoughts, uses, stacks] = await Promise.all([
     fetchStrapiSingle<SiteConfig>('site', cfg),
     fetchStrapiSingle<Profile>('profile', cfg),
+    fetchStrapiSingle<NowConfig>('now', cfg),
     fetchStrapiCollection<Project>('projects', cfg),
     fetchStrapiCollection<Experience>('works', cfg),
     fetchStrapiCollection<Thought>('posts', cfg),
+    fetchStrapiCollection<UseItem>('uses', cfg),
+    fetchStrapiCollection<StackCategory>('stacks', cfg),
   ]);
 
-  return { site, profile, projects, experiences, thoughts };
+  return { site, profile, now, projects, experiences, thoughts, uses, stacks };
 }
 
 export async function getPortfolioData(runtimeEnv?: RuntimeEnv): Promise<PortfolioData> {

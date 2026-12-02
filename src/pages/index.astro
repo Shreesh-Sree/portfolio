@@ -105,6 +105,57 @@ const links = (data.site.socialLinks ?? [])
     viewAllText={data.site.projectsViewAllText}
   />
 
+  <section class="mb-14 animate-fade-in-up pt-10 border-t border-neutral-800/80">
+    <div class="flex items-baseline justify-between mb-6">
+      <h2 class="text-2xl font-semibold flex items-center text-white">
+        <span class="font-mono text-accent mr-2">#</span> {data.site.nowHeading || 'now'}
+      </h2>
+      <a
+        href="/now"
+        class="inline-flex items-center gap-1 text-sm text-accent hover:underline group"
+      >
+        <span>{data.site.nowViewAllText || 'full now'}</span>
+        <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 17L17 7M7 7h10v10" />
+        </svg>
+      </a>
+    </div>
+    <p class="font-mono text-xs text-gray-500 mb-3">
+      {data.now.updatedLabel.toLowerCase()}
+      {data.now.location ? ` · ${data.now.location.toLowerCase()}` : ''}
+    </p>
+    <p class="text-gray-300 leading-relaxed max-w-[60ch]">
+      {data.now.focus.toLowerCase()}
+    </p>
+  </section>
+
+  <section class="mb-14 animate-fade-in-up pt-10 border-t border-neutral-800/80">
+    <div class="flex items-baseline justify-between mb-6">
+      <h2 class="text-2xl font-semibold flex items-center text-white">
+        <span class="font-mono text-accent mr-2">#</span> {data.site.stackHeading || 'stack'}
+      </h2>
+      <a
+        href="/stack"
+        class="inline-flex items-center gap-1 text-sm text-accent hover:underline group"
+      >
+        <span>{data.site.stackViewAllText || 'all stack'}</span>
+        <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 17L17 7M7 7h10v10" />
+        </svg>
+      </a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {data.stacks.map((group) => (
+        <div class="rounded-lg p-4 -mx-4 sm:mx-0 border border-neutral-800/60 bg-neutral-900/20">
+          <h3 class="font-mono text-xs text-accent mb-2">{group.category.toLowerCase()}</h3>
+          <p class="text-sm text-gray-300 leading-relaxed">
+            {(group.items ?? []).map((i) => i.toLowerCase()).join(' · ')}
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
   <section class="animate-fade-in-up pt-10 border-t border-neutral-800/80">
     <h2 class="text-2xl font-semibold mb-6 flex items-center text-white">
       <span class="font-mono text-accent mr-2">#</span> {data.site.elsewhereHeading}

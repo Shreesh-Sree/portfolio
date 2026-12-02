@@ -12,6 +12,9 @@ export default function KeyboardNav() {
         b: '/blog',
         w: '/work',
         p: '/projects',
+        n: '/now',
+        s: '/stack',
+        u: '/uses',
       };
       const dest = map[e.key.toLowerCase()];
       if (dest && window.location.pathname !== dest) {
