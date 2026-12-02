@@ -91,6 +91,14 @@
   letter-spacing: -0.015em;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
+  scroll-margin-top: 2.5rem;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  cursor: pointer;
 }
 
 .prose-minimal h1 { font-size: 1.5rem; }

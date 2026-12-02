@@ -1,30 +1,58 @@
 ---
 import { marked } from 'marked';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogReaderEnhancer, { type TocHeading } from '../../components/BlogReaderEnhancer';
 import { sanitizeHtml } from '../../lib/sanitize';
 import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const { slug } = Astro.params;
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
-const post = data.thoughts.find((p) => p.slug === slug);
+const postIndex = data.thoughts.findIndex((p) => p.slug === slug);
+const post = postIndex >= 0 ? data.thoughts[postIndex] : undefined;
 
 if (!post) {
   return Astro.redirect('/blog');
 }
 
+const prevPost = postIndex > 0 ? data.thoughts[postIndex - 1] : undefined;
+const nextPost = postIndex < data.thoughts.length - 1 ? data.thoughts[postIndex + 1] : undefined;
+
 const profile = data.profile;
 const rawHtml = await marked.parse(post.content || '', { gfm: true, breaks: true });
-const renderedContent = sanitizeHtml(rawHtml);
+const sanitizedHtml = sanitizeHtml(rawHtml);
 
+// Extract headings and inject deterministic id attributes for TOC links
+const headings: TocHeading[] = [];
+const usedIds = new Map<string, number>();
+const renderedContent = sanitizedHtml.replace(
+  /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
+  (_match, tag: string, attrs: string, inner: string) => {
+    const plainText = inner.replace(/<[^>]+>/g, '').trim();
+    const baseSlug = plainText
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-') || 'section';
+    const count = usedIds.get(baseSlug) ?? 0;
+    usedIds.set(baseSlug, count + 1);
+    const id = count > 0 ? `${baseSlug}-${count}` : baseSlug;
+    headings.push({ id, text: plainText, level: Number(tag.slice(1)) });
+    return `<${tag}${attrs} id="${id}">${inner}</${tag}>`;
+  }
+);
+
+const wordCount = (post.content || '').trim().split(/\s+/).filter(Boolean).length;
 const origin = (Astro.site?.toString() || 'https://shreesh.algoqx.tech').replace(/\/$/, '');
+const postUrl = `${origin}/blog/${post.slug}`;
+
 const articleJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: post.title,
   description: post.excerpt,
   datePublished: post.date,
-  url: `${origin}/blog/${post.slug}`,
+  url: postUrl,
   keywords: Array.isArray(post.tags) ? post.tags.join(', ') : undefined,
   author: {
     '@type': 'Person',
@@ -44,37 +72,63 @@ const articleJsonLd = {
   tags={post.tags ?? []}
   jsonLd={articleJsonLd}
 >
-  <div id="read-progress" class="fixed top-0 left-0 h-[2px] w-0 bg-accent z-50 transition-[width] duration-75" aria-hidden="true"></div>
   <article class="space-y-6">
     <a href="/blog" class="inline-block font-mono text-xs text-neutral-500 hover:text-accent transition-colors">
       {data.site.blogBackText}
     </a>
+
     <header class="space-y-3 border-b border-neutral-800/80 pb-6">
       <div class="font-mono text-xs text-neutral-500">
         <time datetime={post.date}>{post.date}</time>{post.readTime ? ` · ${post.readTime}` : ''}
       </div>
-      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white">{post.title.toLowerCase()}</h1>
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white text-balance">
+        {post.title.toLowerCase()}
+      </h1>
+      {post.excerpt && (
+        <p class="text-sm text-neutral-400 leading-relaxed max-w-[65ch]">{post.excerpt.toLowerCase()}</p>
+      )}
       {Array.isArray(post.tags) && post.tags.length > 0 && (
         <div class="flex flex-wrap gap-2 pt-1">
           {post.tags.map((tag) => (
-            <span class="font-mono text-xs px-2 py-0.5 rounded bg-neutral-900 text-neutral-400 border border-neutral-800">
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-neutral-900/80 text-neutral-300 border border-neutral-800">
               {tag.toLowerCase()}
             </span>
           ))}
         </div>
       )}
     </header>
-    <div class="prose-minimal" set:html={renderedContent} />
+
+    <BlogReaderEnhancer client:load headings={headings} wordCount={wordCount} url={postUrl} />
+
+    <div class="prose-minimal pt-2" set:html={renderedContent} />
+
+    {(prevPost || nextPost) && (
+      <nav aria-label="Post navigation" class="pt-10 mt-10 border-t border-neutral-800/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {prevPost ? (
+          <a
+            href={`/blog/${prevPost.slug}`}
+            class="group rounded-xl border border-neutral-800/80 bg-neutral-900/25 p-4 hover:border-accent/50 hover:bg-neutral-900/50 transition-all"
+          >
+            <span class="font-mono text-[11px] text-neutral-500 block mb-1">← newer</span>
+            <span class="text-sm font-medium text-neutral-200 group-hover:text-accent transition-colors line-clamp-1">
+              {prevPost.title.toLowerCase()}
+            </span>
+          </a>
+        ) : (
+          <div />
+        )}
+        {nextPost && (
+          <a
+            href={`/blog/${nextPost.slug}`}
+            class="group rounded-xl border border-neutral-800/80 bg-neutral-900/25 p-4 hover:border-accent/50 hover:bg-neutral-900/50 transition-all sm:text-right"
+          >
+            <span class="font-mono text-[11px] text-neutral-500 block mb-1">older →</span>
+            <span class="text-sm font-medium text-neutral-200 group-hover:text-accent transition-colors line-clamp-1">
+              {nextPost.title.toLowerCase()}
+            </span>
+          </a>
+        )}
+      </nav>
+    )}
   </article>
-  <script>
-    const updateProgress = () => {
-      const bar = document.getElementById('read-progress');
-      if (!bar) return;
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - doc.clientHeight;
-      bar.style.width = max > 0 ? `${Math.min(100, (window.scrollY / max) * 100)}%` : '0%';
-    };
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    document.addEventListener('astro:page-load', updateProgress);
-  </script>
 </BaseLayout>
