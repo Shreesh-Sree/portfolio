@@ -11,6 +11,12 @@
   "observability": {
     "enabled": true
   },
+  "routes": [
+    {
+      "pattern": "shreesh.algoqx.tech",
+      "custom_domain": true
+    }
+  ],
   "vars": {
     "STRAPI_API_URL": "https://cms.stjosephsplacements.in"
   }
