@@ -24,7 +24,19 @@ const projectItems: SectionItem[] = data.projects.slice(0, 3).map((p) => ({
   description: (p.description || '').toLowerCase(),
 }));
 
-const links = data.site.socialLinks ?? [];
+const profileLinkMap: Record<string, string | undefined> = {
+  email: data.profile.email ? `mailto:${data.profile.email}` : undefined,
+  'x.com': data.profile.x,
+  github: data.profile.github,
+  linkedin: data.profile.linkedin,
+};
+
+const links = (data.site.socialLinks ?? [])
+  .map((item) => ({
+    title: item.title,
+    href: profileLinkMap[item.title.toLowerCase()] || item.href,
+  }))
+  .filter((item) => Boolean(item.href));
 ---
 
 <BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`} site={data.site} profile={data.profile}>
