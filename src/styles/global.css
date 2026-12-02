@@ -13,7 +13,7 @@
   --font-mono: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-background: #111111;
   --color-foreground: #d1d5db;
-  --color-accent: #ff6b35;
+  --color-accent: #39ff14;
 }
 
 @layer base {
@@ -30,13 +30,13 @@
   }
 
   ::selection {
-    background-color: rgba(255, 107, 53, 0.25);
+    background-color: rgba(57, 255, 20, 0.25);
     color: #fff;
   }
 }
 
 .accent-glow {
-  text-shadow: 0 0 12px rgba(255, 107, 53, 0.45);
+  text-shadow: 0 0 12px rgba(57, 255, 20, 0.5);
 }
 
 @keyframes fadeIn {
