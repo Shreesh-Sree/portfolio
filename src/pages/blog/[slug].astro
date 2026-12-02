@@ -2,7 +2,6 @@
 import { marked } from 'marked';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogReaderEnhancer, { type TocHeading } from '../../components/BlogReaderEnhancer';
-import ScrambleText from '../../components/ScrambleText';
 import SpotlightCard from '../../components/SpotlightCard';
 import { sanitizeHtml } from '../../lib/sanitize';
 import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
@@ -91,7 +90,7 @@ const articleJsonLd = {
           <time datetime={post.date}>{post.date}</time> · {readTimeLabel}
         </div>
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white text-balance">
-          <ScrambleText client:load text={post.title.toLowerCase()} />
+          {post.title.toLowerCase()}
         </h1>
         {post.excerpt && (
           <p class="text-sm text-neutral-400 leading-relaxed max-w-[65ch]">{post.excerpt.toLowerCase()}</p>

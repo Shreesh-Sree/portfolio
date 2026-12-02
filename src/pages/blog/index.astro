@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ScrambleText from '../../components/ScrambleText';
 import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
@@ -13,7 +12,7 @@ const formatDate = (iso: string) =>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
       <span class="font-mono text-accent mr-2">#</span>
-      <ScrambleText client:load text={data.site.blogHeading} />
+      {data.site.blogHeading}
     </h1>
   </header>
   <div class="space-y-2">

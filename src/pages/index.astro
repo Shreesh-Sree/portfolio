@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ScrambleText from '../components/ScrambleText';
 import SectionList, { type SectionItem } from '../components/SectionList.astro';
 import { getPortfolioData, type RuntimeEnv } from '../lib/strapi';
 
@@ -43,11 +42,11 @@ const links = (data.site.socialLinks ?? [])
   <header class="mb-16 space-y-4">
     <h1 class="text-5xl font-semibold tracking-tight text-white text-balance mb-4 animate-fade-in">
       <span class="inline-block">
-        <ScrambleText client:load text={data.profile.name.toLowerCase()} />
+        {data.profile.name.toLowerCase()}
       </span>
       {data.profile.handle && (
         <span class="inline-block text-accent text-3xl sm:text-4xl font-medium">
-          {' '}<ScrambleText client:load text={data.profile.handle.toLowerCase()} />
+          {' '}{data.profile.handle.toLowerCase()}
         </span>
       )}
     </h1>

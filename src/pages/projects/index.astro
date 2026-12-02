@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ScrambleText from '../../components/ScrambleText';
 import SectionList, { type SectionItem } from '../../components/SectionList.astro';
 import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
@@ -22,7 +21,7 @@ const items: SectionItem[] = data.projects.map((p) => {
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
       <span class="font-mono text-accent mr-2">#</span>
-      <ScrambleText client:load text={data.site.projectsHeading} />
+      {data.site.projectsHeading}
     </h1>
   </header>
   <SectionList title={data.site.projectsHeading} items={items} showTitle={false} showSectionBorder={false} />

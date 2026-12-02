@@ -21,8 +21,7 @@
     "motion": "^12.6.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "tailwindcss": "^4.1.0",
-    "use-scramble": "^2.2.15"
+    "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.1.0",
