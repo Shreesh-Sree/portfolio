@@ -80,8 +80,8 @@ const articleJsonLd = {
   tags={post.tags ?? []}
   jsonLd={articleJsonLd}
 >
-  <div class:list={[headings.length > 1 && 'lg:grid lg:grid-cols-[minmax(0,1fr)_210px] lg:gap-12 lg:items-start']}>
-    <article class="min-w-0 space-y-6">
+  <div class:list={['min-w-0 w-full', headings.length > 1 && 'lg:grid lg:grid-cols-[minmax(0,1fr)_210px] lg:gap-12 lg:items-start']}>
+    <article class="min-w-0 w-full max-w-full overflow-x-hidden space-y-6">
       <a href="/blog" class="inline-block font-mono text-xs text-neutral-500 hover:text-accent transition-colors">
         {data.site.blogBackText}
       </a>

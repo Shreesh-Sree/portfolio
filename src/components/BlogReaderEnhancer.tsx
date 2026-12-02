@@ -215,8 +215,8 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
       </div>
 
       {/* Compact Inline Reader Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-y border-neutral-800/70 font-mono text-xs text-neutral-500">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3 border-y border-neutral-800/70 font-mono text-xs text-neutral-500">
+        <div className="flex items-center gap-2">
           <span>{wordCount.toLocaleString()} words</span>
           <span aria-hidden="true">·</span>
           <span>{readTime}</span>
@@ -224,7 +224,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
           <span className="text-neutral-300">{Math.round(progress)}%</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <div className="inline-flex items-center rounded-md border border-neutral-800 bg-neutral-950/60 p-0.5" role="group" aria-label="Text size">
             {(['sm', 'md', 'lg'] as const).map((sz) => (
               <button
@@ -243,7 +243,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
           <button
             type="button"
             onClick={() => setFocusMode((v) => !v)}
-            className={`px-2.5 py-1 rounded-md border transition-colors ${
+            className={`px-2 py-1 rounded-md border transition-colors ${
               focusMode
                 ? 'border-accent/60 bg-accent/10 text-accent'
                 : 'border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent'
@@ -256,17 +256,17 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
           <button
             type="button"
             onClick={handleCopyMarkdown}
-            className="px-2.5 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
+            className="px-2 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
           >
-            {copiedMd ? 'md copied ✓' : 'copy .md'}
+            {copiedMd ? 'md ✓' : 'copy .md'}
           </button>
 
           <button
             type="button"
             onClick={handleCopyLink}
-            className="px-2.5 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
+            className="px-2 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
           >
-            {copiedLink ? 'copied ✓' : 'copy link'}
+            {copiedLink ? 'copied ✓' : 'link'}
           </button>
         </div>
       </div>
@@ -299,11 +299,11 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
 
       {/* Floating Bottom Reading Dock */}
       <div
-        className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
+        className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)] transition-all duration-300 ${
           showDock ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
       >
-        <div className="flex items-center gap-3 rounded-full border border-neutral-800 bg-[#141414]/90 backdrop-blur-md px-3.5 py-2 shadow-xl shadow-black/50 font-mono text-xs text-neutral-300">
+        <div className="flex items-center gap-2.5 sm:gap-3 rounded-full border border-neutral-800 bg-[#141414]/95 backdrop-blur-md px-3.5 py-2 shadow-xl shadow-black/50 font-mono text-xs text-neutral-300">
           <svg className="w-5 h-5 -rotate-90 shrink-0" viewBox="0 0 20 20" aria-hidden="true">
             <circle cx="10" cy="10" r="8" fill="none" stroke="#262626" strokeWidth="2" />
             <circle
@@ -318,8 +318,9 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
               strokeLinecap="round"
             />
           </svg>
+          <span className="sm:hidden text-neutral-300 shrink-0">{Math.round(progress)}%</span>
           {activeHeading && (
-            <span className="max-w-[20ch] sm:max-w-[30ch] truncate text-neutral-400">
+            <span className="hidden sm:inline max-w-[28ch] truncate text-neutral-400">
               {activeHeading.text.toLowerCase()}
             </span>
           )}

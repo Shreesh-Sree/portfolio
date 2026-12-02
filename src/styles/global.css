@@ -125,21 +125,6 @@
   color: #c4b5fd;
 }
 
-.border-beam-card {
-  background-color: #262626;
-}
-
-.border-beam-glow {
-  position: absolute;
-  inset: -120%;
-  background: conic-gradient(from 0deg, transparent 70%, rgba(196, 181, 253, 0.7) 85%, transparent 100%);
-  animation: borderBeamSpin 5s linear infinite;
-}
-
-@keyframes borderBeamSpin {
-  to { transform: rotate(360deg); }
-}
-
 .reader-focus nav[aria-label="Primary"],
 .reader-focus footer,
 .reader-focus aside {
@@ -177,6 +162,7 @@
   color: #c4b5fd;
   text-decoration: underline;
   text-underline-offset: 4px;
+  overflow-wrap: anywhere;
 }
 
 .prose-minimal ul,
@@ -200,6 +186,8 @@
   padding: 0.15rem 0.4rem;
   border-radius: 0.25rem;
   border: 1px solid #262626;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .prose-minimal .code-block-wrap {
