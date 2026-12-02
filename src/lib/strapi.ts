@@ -45,7 +45,35 @@ export interface Thought {
   tags?: string[];
 }
 
+export interface NavItem {
+  key: string;
+  label: string;
+  href: string;
+}
+
+export interface SocialLink {
+  title: string;
+  href: string;
+}
+
+export interface SiteConfig {
+  navItems: NavItem[];
+  blogHeading: string;
+  blogViewAllText: string;
+  blogBackText: string;
+  workHeading: string;
+  workViewAllText: string;
+  projectsHeading: string;
+  projectsViewAllText: string;
+  elsewhereHeading: string;
+  socialLinks: SocialLink[];
+  footerPrefix?: string;
+  footerLinkLabel?: string;
+  footerLinkHref?: string;
+}
+
 export interface PortfolioData {
+  site: SiteConfig;
   profile: Profile;
   projects: Project[];
   experiences: Experience[];
@@ -90,7 +118,8 @@ async function fetchStrapiSingle<T>(singularApiId: string): Promise<T> {
 }
 
 export async function getPortfolioData(): Promise<PortfolioData> {
-  const [profile, projects, experiences, thoughts] = await Promise.all([
+  const [site, profile, projects, experiences, thoughts] = await Promise.all([
+    fetchStrapiSingle<SiteConfig>('site'),
     fetchStrapiSingle<Profile>('profile'),
     fetchStrapiCollection<Project>('projects'),
     fetchStrapiCollection<Experience>('works'),
@@ -98,6 +127,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
   ]);
 
   return {
+    site,
     profile,
     projects,
     experiences,

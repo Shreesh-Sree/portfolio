@@ -17,12 +17,12 @@ const items: SectionItem[] = data.projects.map((p) => {
 });
 ---
 
-<BaseLayout title={`projects — ${data.profile.name}`} description={data.profile.role}>
+<BaseLayout title={`${data.site.projectsHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site}>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
       <span class="font-mono text-accent mr-2">#</span>
-      <ScrambleText client:load text="projects" />
+      <ScrambleText client:load text={data.site.projectsHeading} />
     </h1>
   </header>
-  <SectionList title="projects" items={items} showTitle={false} showSectionBorder={false} />
+  <SectionList title={data.site.projectsHeading} items={items} showTitle={false} showSectionBorder={false} />
 </BaseLayout>

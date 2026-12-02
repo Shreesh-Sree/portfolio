@@ -23,15 +23,10 @@ const projectItems: SectionItem[] = data.projects.slice(0, 3).map((p) => ({
   description: (p.description || '').toLowerCase(),
 }));
 
-const links = [
-  data.profile.email ? { title: 'email', href: `mailto:${data.profile.email}` } : null,
-  data.profile.x ? { title: 'x.com', href: data.profile.x } : null,
-  data.profile.github ? { title: 'github', href: data.profile.github } : null,
-  data.profile.linkedin ? { title: 'linkedin', href: data.profile.linkedin } : null,
-].filter((l): l is { title: string; href: string } => Boolean(l));
+const links = data.site.socialLinks ?? [];
 ---
 
-<BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`}>
+<BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`} site={data.site}>
   <header class="mb-16 space-y-4">
     <h1 class="text-5xl font-semibold tracking-tight text-white text-balance mb-4 animate-fade-in">
       <span class="inline-block">
@@ -49,13 +44,13 @@ const links = [
   <section class="mb-12 animate-fade-in-up">
     <div class="flex items-baseline justify-between mb-6">
       <h2 class="text-2xl font-semibold flex items-center text-white">
-        <span class="font-mono text-accent mr-2">#</span> blog
+        <span class="font-mono text-accent mr-2">#</span> {data.site.blogHeading}
       </h2>
       <a
         href="/blog"
         class="inline-flex items-center gap-1 text-sm text-accent hover:underline group"
       >
-        <span>all posts</span>
+        <span>{data.site.blogViewAllText}</span>
         <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M7 17L17 7M7 7h10v10" />
         </svg>
@@ -79,22 +74,22 @@ const links = [
   </section>
 
   <SectionList
-    title="work"
+    title={data.site.workHeading}
     items={workItems}
     viewAllHref="/work"
-    viewAllText="all work"
+    viewAllText={data.site.workViewAllText}
   />
 
   <SectionList
-    title="projects"
+    title={data.site.projectsHeading}
     items={projectItems}
     viewAllHref="/projects"
-    viewAllText="all projects"
+    viewAllText={data.site.projectsViewAllText}
   />
 
   <section class="animate-fade-in-up mt-4 pt-10 pb-16 border-t border-neutral-800">
     <h2 class="text-2xl font-semibold mb-6 flex items-center text-white">
-      <span class="font-mono text-accent mr-2">#</span> elsewhere
+      <span class="font-mono text-accent mr-2">#</span> {data.site.elsewhereHeading}
     </h2>
     <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
       {links.map((link) => (

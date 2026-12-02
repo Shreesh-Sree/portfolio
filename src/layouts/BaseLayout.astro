@@ -1,25 +1,19 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import KeyboardNav from '../components/KeyboardNav';
+import type { SiteConfig } from '../lib/strapi';
 import '../styles/global.css';
 
 interface Props {
-  title?: string;
+  title: string;
   description?: string;
+  site: SiteConfig;
 }
 
-const {
-  title = 'portfolio',
-  description = '',
-} = Astro.props;
+const { title, description = '', site } = Astro.props;
 
 const path = Astro.url.pathname;
-const nav = [
-  { key: 'h', label: 'home', href: '/' },
-  { key: 'b', label: 'blog', href: '/blog' },
-  { key: 'w', label: 'work', href: '/work' },
-  { key: 'p', label: 'projects', href: '/projects' },
-];
+const nav = site.navItems ?? [];
 ---
 
 <!doctype html>
@@ -63,19 +57,25 @@ const nav = [
         <slot />
       </main>
 
-      <footer class="mt-16 pt-6 border-t border-neutral-800 font-mono text-xs text-neutral-500 flex flex-wrap items-center justify-between gap-2">
-        <span>
-          inspired by{' '}
-          <a
-            href="https://www.nexxel.dev"
-            target="_blank"
-            rel="noreferrer"
-            class="text-neutral-300 hover:text-accent transition-colors"
-          >
-            nexxel.dev
-          </a>
-        </span>
-      </footer>
+      {(site.footerPrefix || site.footerLinkLabel) && (
+        <footer class="mt-16 pt-6 border-t border-neutral-800 font-mono text-xs text-neutral-500 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            {site.footerPrefix ? `${site.footerPrefix} ` : ''}
+            {site.footerLinkLabel && site.footerLinkHref ? (
+              <a
+                href={site.footerLinkHref}
+                target="_blank"
+                rel="noreferrer"
+                class="text-neutral-300 hover:text-accent transition-colors"
+              >
+                {site.footerLinkLabel}
+              </a>
+            ) : (
+              site.footerLinkLabel
+            )}
+          </span>
+        </footer>
+      )}
     </div>
   </body>
 </html>

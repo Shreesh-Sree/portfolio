@@ -13,10 +13,10 @@ if (!post) {
 const profile = data.profile;
 ---
 
-<BaseLayout title={`${post.title.toLowerCase()} — ${profile.name}`} description={post.excerpt}>
+<BaseLayout title={`${post.title.toLowerCase()} — ${profile.name}`} description={post.excerpt} site={data.site}>
   <article class="space-y-6">
     <a href="/blog" class="inline-block font-mono text-xs text-neutral-500 hover:text-neutral-200 transition-colors">
-      ← all posts
+      {data.site.blogBackText}
     </a>
     <header class="space-y-2 border-b border-neutral-800 pb-5">
       <div class="font-mono text-xs text-neutral-500">

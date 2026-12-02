@@ -8,11 +8,11 @@ const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
 ---
 
-<BaseLayout title={`blog — ${data.profile.name}`} description={data.profile.role}>
+<BaseLayout title={`${data.site.blogHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site}>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
       <span class="font-mono text-accent mr-2">#</span>
-      <ScrambleText client:load text="blog" />
+      <ScrambleText client:load text={data.site.blogHeading} />
     </h1>
   </header>
   <div class="space-y-2">
