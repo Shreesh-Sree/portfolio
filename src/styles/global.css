@@ -77,9 +77,11 @@
 }
 
 .prose-minimal {
-  font-size: 15px;
+  min-width: 0;
+  font-size: 15.5px;
   line-height: 1.75;
   color: #d1d5db;
+  overflow-wrap: break-word;
 }
 
 .prose-minimal h1,
@@ -89,25 +91,33 @@
   color: #ffffff;
   font-weight: 600;
   letter-spacing: -0.015em;
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
   scroll-margin-top: 2.5rem;
 }
 
-.code-copy-btn {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  cursor: pointer;
-}
-
 .prose-minimal h1 { font-size: 1.5rem; }
-.prose-minimal h2 { font-size: 1.25rem; }
-.prose-minimal h3 { font-size: 1.1rem; }
+.prose-minimal h2 {
+  font-size: 1.3rem;
+  margin-top: 2.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #1f1f1f;
+}
+.prose-minimal h3 { font-size: 1.1rem; color: #e5e7eb; }
 
 .prose-minimal p {
   margin-top: 1rem;
   margin-bottom: 1rem;
+}
+
+.prose-minimal img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.75rem 0;
+  border-radius: 0.75rem;
+  border: 1px solid #262626;
+  background-color: #0d0d0d;
 }
 
 .prose-minimal strong {
@@ -124,19 +134,19 @@
 .prose-minimal ul,
 .prose-minimal ol {
   margin: 1rem 0;
-  padding-left: 1.35rem;
+  padding-left: 1.4rem;
 }
 
 .prose-minimal ul { list-style-type: disc; }
 .prose-minimal ol { list-style-type: decimal; }
 
 .prose-minimal li {
-  margin: 0.35rem 0;
+  margin: 0.4rem 0;
 }
 
 .prose-minimal code {
   font-family: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.875em;
+  font-size: 0.85em;
   background-color: #171717;
   color: #c4b5fd;
   padding: 0.15rem 0.4rem;
@@ -145,51 +155,86 @@
 }
 
 .prose-minimal pre {
+  position: relative;
+  max-width: 100%;
   background-color: #0d0d0d;
   border: 1px solid #262626;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  margin: 1.25rem 0;
+  border-radius: 0.75rem;
+  padding: 1rem 4.25rem 1rem 1rem;
+  margin: 1.5rem 0;
   overflow-x: auto;
 }
 
 .prose-minimal pre code {
+  display: block;
   background: transparent;
   border: 0;
   padding: 0;
   color: #e5e7eb;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  cursor: pointer;
 }
 
 .prose-minimal blockquote {
   border-left: 2px solid #c4b5fd;
-  padding-left: 1rem;
-  margin: 1.25rem 0;
-  color: #9ca3af;
+  background-color: rgba(196, 181, 253, 0.04);
+  padding: 0.75rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 1.5rem 0;
+  color: #d1d5db;
+}
+
+.prose-minimal blockquote p {
+  margin: 0.25rem 0;
 }
 
 .prose-minimal hr {
   border: 0;
   border-top: 1px solid #262626;
-  margin: 2rem 0;
+  margin: 2.25rem 0;
+}
+
+.prose-minimal .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border-radius: 0.5rem;
+  border: 1px solid #262626;
 }
 
 .prose-minimal table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.25rem 0;
   font-size: 0.875rem;
 }
 
 .prose-minimal th,
 .prose-minimal td {
-  border: 1px solid #262626;
-  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #262626;
+  border-right: 1px solid #262626;
+  padding: 0.6rem 0.85rem;
   text-align: left;
+}
+
+.prose-minimal th:last-child,
+.prose-minimal td:last-child {
+  border-right: 0;
+}
+
+.prose-minimal tr:last-child td {
+  border-bottom: 0;
 }
 
 .prose-minimal th {
   color: #ffffff;
   background-color: #171717;
+  font-weight: 600;
 }
