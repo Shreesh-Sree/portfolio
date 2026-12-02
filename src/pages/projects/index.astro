@@ -1,28 +1,56 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionList, { type SectionItem } from '../../components/SectionList.astro';
-import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
+import SpotlightCard from '../../components/SpotlightCard';
+import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
-const items: SectionItem[] = data.projects.map((p) => {
-  const techList = (p.tech ?? []).join(', ').toLowerCase();
-  const baseRole = (p.metrics || p.tagline || '').toLowerCase();
-  return {
-    title: p.title.toLowerCase(),
-    href: p.githubUrl || p.liveUrl || '/projects',
-    role: [baseRole, techList].filter(Boolean).join(' · '),
-    description: (p.description || '').toLowerCase(),
-  };
-});
 ---
 
-<BaseLayout title={`${data.site.projectsHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site} profile={data.profile}>
+<BaseLayout title={`${data.site.projectsHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
-      <span class="font-mono text-accent mr-2">#</span>
+      <span class="font-mono text-accent mr-2" aria-hidden="true">#</span>
       {data.site.projectsHeading}
     </h1>
   </header>
-  <SectionList title={data.site.projectsHeading} items={items} showTitle={false} showSectionBorder={false} />
+
+  <div class="space-y-4">
+    {data.projects.map((p) => (
+      <SpotlightCard client:load className="p-5">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <h2 class="text-xl font-semibold text-white">{p.title.toLowerCase()}</h2>
+            {(p.metrics || p.tagline) && (
+              <p class="font-mono text-xs text-accent">{(p.metrics || p.tagline || '').toLowerCase()}</p>
+            )}
+          </div>
+          <div class="flex items-center gap-3 font-mono text-xs text-neutral-400 shrink-0">
+            {p.githubUrl && (
+              <a href={p.githubUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">
+                github ↗
+              </a>
+            )}
+            {p.liveUrl && (
+              <a href={p.liveUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">
+                live ↗
+              </a>
+            )}
+          </div>
+        </div>
+        {p.description && (
+          <p class="mt-3 text-sm text-gray-300 leading-relaxed">{p.description.toLowerCase()}</p>
+        )}
+        {Array.isArray(p.tech) && p.tech.length > 0 && (
+          <div class="flex flex-wrap gap-1.5 mt-4">
+            {p.tech.map((t) => (
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-neutral-950/70 text-neutral-400 border border-neutral-800">
+                {t.toLowerCase()}
+              </span>
+            ))}
+          </div>
+        )}
+      </SpotlightCard>
+    ))}
+  </div>
 </BaseLayout>

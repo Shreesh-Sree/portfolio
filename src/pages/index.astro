@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BorderBeamCard from '../components/BorderBeamCard';
+import SpotlightCard from '../components/SpotlightCard';
 import SectionList, { type SectionItem } from '../components/SectionList.astro';
-import { getPortfolioData, type RuntimeEnv } from '../lib/strapi';
+import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
@@ -38,7 +40,7 @@ const links = (data.site.socialLinks ?? [])
   .filter((item) => Boolean(item.href));
 ---
 
-<BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`} site={data.site} profile={data.profile}>
+<BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
   <header class="mb-16 space-y-4">
     <h1 class="text-5xl font-semibold tracking-tight text-white text-balance mb-4 animate-fade-in">
       <span class="inline-block">
@@ -119,15 +121,15 @@ const links = (data.site.socialLinks ?? [])
         </svg>
       </a>
     </div>
-    <div class="rounded-xl border border-neutral-800/70 bg-neutral-900/25 p-5">
-      <p class="font-mono text-xs text-gray-500 mb-2.5">
+    <BorderBeamCard client:load>
+      <p class="font-mono text-xs text-gray-500 mb-2">
         {data.now.updatedLabel.toLowerCase()}
         {data.now.location ? ` · ${data.now.location.toLowerCase()}` : ''}
       </p>
       <p class="text-gray-300 leading-relaxed max-w-[60ch]">
         {data.now.focus.toLowerCase()}
       </p>
-    </div>
+    </BorderBeamCard>
   </section>
 
   <section class="mb-14 animate-fade-in-up pt-10 border-t border-neutral-800/80">
@@ -147,12 +149,12 @@ const links = (data.site.socialLinks ?? [])
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {data.stacks.map((group) => (
-        <div class="rounded-xl p-4 border border-neutral-800/70 bg-neutral-900/25 hover:border-neutral-700/80 transition-colors">
+        <SpotlightCard client:load className="p-4">
           <h3 class="font-mono text-xs text-accent mb-2">{group.category.toLowerCase()}</h3>
           <p class="text-sm text-gray-300 leading-relaxed">
             {(group.items ?? []).map((i) => i.toLowerCase()).join(' · ')}
           </p>
-        </div>
+        </SpotlightCard>
       ))}
     </div>
   </section>

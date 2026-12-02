@@ -1,33 +1,37 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
+import BorderBeamCard from '../../components/BorderBeamCard';
+import SpotlightCard from '../../components/SpotlightCard';
+import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
 const heading = data.site.nowHeading || 'now';
 ---
 
-<BaseLayout title={`${heading} — ${data.profile.name}`} description={data.now.focus} site={data.site} profile={data.profile}>
-  <header class="mb-10 space-y-3">
+<BaseLayout title={`${heading} — ${data.profile.name}`} description={data.now.focus} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
+  <header class="mb-8 space-y-4">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
-      <span class="font-mono text-accent mr-2">#</span>
+      <span class="font-mono text-accent mr-2" aria-hidden="true">#</span>
       {heading}
     </h1>
-    <p class="font-mono text-xs text-gray-500">
-      {data.now.updatedLabel.toLowerCase()}
-      {data.now.location ? ` · ${data.now.location.toLowerCase()}` : ''}
-    </p>
-    <p class="text-gray-300 leading-relaxed max-w-[60ch]">
-      {data.now.focus.toLowerCase()}
-    </p>
+    <BorderBeamCard client:load>
+      <p class="font-mono text-xs text-gray-500 mb-2">
+        {data.now.updatedLabel.toLowerCase()}
+        {data.now.location ? ` · ${data.now.location.toLowerCase()}` : ''}
+      </p>
+      <p class="text-gray-300 leading-relaxed max-w-[60ch]">
+        {data.now.focus.toLowerCase()}
+      </p>
+    </BorderBeamCard>
   </header>
 
-  <div class="space-y-4 pt-8 border-t border-neutral-800/80">
+  <div class="space-y-4">
     {(data.now.items ?? []).map((item) => (
-      <div class="rounded-lg p-4 -mx-4 hover:bg-neutral-900/50 transition-colors">
+      <SpotlightCard client:load className="p-4">
         <h2 class="text-lg font-medium text-white">{item.title.toLowerCase()}</h2>
         <p class="mt-1 text-sm text-gray-300 leading-relaxed">{item.detail.toLowerCase()}</p>
-      </div>
+      </SpotlightCard>
     ))}
   </div>
 </BaseLayout>

@@ -5,7 +5,7 @@ import BlogReaderEnhancer, { type TocHeading } from '../../components/BlogReader
 import BorderBeamCard from '../../components/BorderBeamCard';
 import SpotlightCard from '../../components/SpotlightCard';
 import { sanitizeHtml } from '../../lib/sanitize';
-import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
+import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const { slug } = Astro.params;
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
@@ -74,6 +74,7 @@ const articleJsonLd = {
   description={post.excerpt}
   site={data.site}
   profile={data.profile}
+  commandEntries={buildCommandEntries(data)}
   ogType="article"
   publishedTime={post.date}
   tags={post.tags ?? []}

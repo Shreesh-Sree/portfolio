@@ -221,3 +221,35 @@ export async function getPortfolioData(runtimeEnv?: RuntimeEnv): Promise<Portfol
 
   return fresh;
 }
+
+export function buildCommandEntries(data: PortfolioData) {
+  const entries: { id: string; group: string; label: string; hint?: string; href: string; external?: boolean }[] = [];
+
+  for (const item of data.site.navItems ?? []) {
+    entries.push({ id: `nav-${item.href}`, group: 'page', label: item.label, hint: `[${item.key}]`, href: item.href });
+  }
+  for (const post of data.thoughts) {
+    entries.push({ id: `post-${post.slug}`, group: 'blog', label: post.title, hint: post.date, href: `/blog/${post.slug}` });
+  }
+  for (const proj of data.projects) {
+    const href = proj.githubUrl || proj.liveUrl || '/projects';
+    entries.push({
+      id: `proj-${proj.slug}`,
+      group: 'project',
+      label: proj.title,
+      hint: proj.metrics || proj.tagline,
+      href,
+      external: href.startsWith('http'),
+    });
+  }
+  for (const link of data.site.socialLinks ?? []) {
+    entries.push({
+      id: `link-${link.title}`,
+      group: 'link',
+      label: link.title,
+      href: link.href,
+      external: link.href.startsWith('http'),
+    });
+  }
+  return entries;
+}

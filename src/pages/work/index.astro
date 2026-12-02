@@ -1,25 +1,43 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionList, { type SectionItem } from '../../components/SectionList.astro';
-import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
+import SpotlightCard from '../../components/SpotlightCard';
+import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
-const items: SectionItem[] = data.experiences.map((e) => ({
-  title: e.company.toLowerCase(),
-  href: '/work',
-  role: e.role.toLowerCase(),
-  period: e.period.toLowerCase(),
-  description: `${e.summary.toLowerCase()} ${(e.highlights ?? []).map((h) => `— ${h.toLowerCase()}`).join(' ')}`.trim(),
-}));
 ---
 
-<BaseLayout title={`${data.site.workHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site} profile={data.profile}>
+<BaseLayout title={`${data.site.workHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
   <header class="mb-10">
     <h1 class="text-4xl font-semibold tracking-tight text-white">
-      <span class="font-mono text-accent mr-2">#</span>
+      <span class="font-mono text-accent mr-2" aria-hidden="true">#</span>
       {data.site.workHeading}
     </h1>
   </header>
-  <SectionList title={data.site.workHeading} items={items} showTitle={false} showSectionBorder={false} />
+
+  <div class="space-y-4">
+    {data.experiences.map((e) => (
+      <SpotlightCard client:load className="p-5">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <h2 class="text-xl font-semibold text-white">{e.company.toLowerCase()}</h2>
+          <span class="font-mono text-xs text-neutral-500">{e.period.toLowerCase()}</span>
+        </div>
+        <p class="font-mono text-xs text-accent mt-1">
+          {e.role.toLowerCase()}
+          {e.type ? <span class="text-neutral-500"> · {e.type.toLowerCase()}</span> : ''}
+        </p>
+        <p class="mt-3 text-sm text-gray-300 leading-relaxed">{e.summary.toLowerCase()}</p>
+        {Array.isArray(e.highlights) && e.highlights.length > 0 && (
+          <ul class="mt-3 space-y-1.5 text-sm text-gray-400">
+            {e.highlights.map((h) => (
+              <li class="flex items-start gap-2">
+                <span class="font-mono text-accent text-xs mt-1" aria-hidden="true">›</span>
+                <span>{h.toLowerCase()}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SpotlightCard>
+    ))}
+  </div>
 </BaseLayout>
