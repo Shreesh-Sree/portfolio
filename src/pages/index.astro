@@ -32,6 +32,14 @@ const links = data.site.socialLinks ?? [];
       <span class="inline-block">
         <ScrambleText client:load text={data.profile.name.toLowerCase()} />
       </span>
+      {data.profile.handle && (
+        <span class="inline-block">
+          <span class="text-neutral-500 font-normal text-2xl sm:text-3xl"> aka </span>
+          <span class="text-accent">
+            <ScrambleText client:load text={data.profile.handle.toLowerCase()} />
+          </span>
+        </span>
+      )}
     </h1>
     <p class="font-mono text-sm text-gray-500 animate-fade-in">
       {data.profile.role.toLowerCase()} · {data.profile.location.toLowerCase()}
