@@ -118,8 +118,8 @@ const structuredData = jsonLd ?? defaultJsonLd;
     </a>
     <KeyboardNav client:load />
     <div class="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14 flex-1 flex flex-col">
-      <nav aria-label="Primary" class="flex flex-wrap items-center justify-between gap-3 mb-14 text-sm">
-        <div class="flex flex-wrap gap-x-3 gap-y-1 sm:gap-x-5">
+      <nav aria-label="Primary" class="flex items-center justify-between gap-3 mb-14 text-sm">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5 min-w-0">
           {nav.map((item) => {
             const active = item.href === '/' ? path === '/' : path.startsWith(item.href);
             return (
@@ -138,14 +138,8 @@ const structuredData = jsonLd ?? defaultJsonLd;
             );
           })}
         </div>
-        <div class="flex items-center gap-2.5">
+        <div class="shrink-0">
           <CommandPalette client:load entries={paletteEntries} />
-          {profile?.availability && (
-            <div class="hidden md:inline-flex items-center gap-2 font-mono text-[11px] text-neutral-400 px-2.5 py-1 rounded-full border border-neutral-800/80 bg-neutral-900/40">
-              <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" aria-hidden="true" />
-              <span class="truncate max-w-[22ch]">{profile.availability.toLowerCase()}</span>
-            </div>
-          )}
         </div>
       </nav>
 
