@@ -104,6 +104,11 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
     }
   };
 
+  const activeHeading = headings.find((h) => h.id === activeId);
+  const showDock = progress > 8;
+  const ringCircumference = 2 * Math.PI * 8;
+  const ringOffset = ringCircumference - (progress / 100) * ringCircumference;
+
   return (
     <>
       {/* Magic UI-style Top Progress Beam */}
@@ -185,6 +190,51 @@ export default function BlogReaderEnhancer({ headings, wordCount, url }: Props) 
           </nav>
         </details>
       )}
+
+      {/* Magic UI / 21st.dev-style Floating Reading Dock */}
+      <div
+        className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
+          showDock ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+      >
+        <div className="flex items-center gap-3 rounded-full border border-neutral-800 bg-[#141414]/90 backdrop-blur-md px-3.5 py-2 shadow-xl shadow-black/50 font-mono text-xs text-neutral-300">
+          <svg className="w-5 h-5 -rotate-90 shrink-0" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" fill="none" stroke="#262626" strokeWidth="2" />
+            <circle
+              cx="10"
+              cy="10"
+              r="8"
+              fill="none"
+              stroke="#c4b5fd"
+              strokeWidth="2"
+              strokeDasharray={ringCircumference}
+              strokeDashoffset={ringOffset}
+              strokeLinecap="round"
+            />
+          </svg>
+          {activeHeading && (
+            <span className="max-w-[22ch] sm:max-w-[32ch] truncate text-neutral-400">
+              {activeHeading.text.toLowerCase()}
+            </span>
+          )}
+          <span className="text-neutral-700" aria-hidden="true">|</span>
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="text-neutral-400 hover:text-accent transition-colors shrink-0"
+          >
+            {copiedLink ? 'copied ✓' : 'share'}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="text-neutral-400 hover:text-accent transition-colors shrink-0"
+            aria-label="Back to top"
+          >
+            ↑
+          </button>
+        </div>
+      </div>
     </>
   );
 }

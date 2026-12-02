@@ -2,6 +2,8 @@
 import { marked } from 'marked';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogReaderEnhancer, { type TocHeading } from '../../components/BlogReaderEnhancer';
+import ScrambleText from '../../components/ScrambleText';
+import SpotlightCard from '../../components/SpotlightCard';
 import { sanitizeHtml } from '../../lib/sanitize';
 import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
@@ -43,8 +45,11 @@ const renderedContent = sanitizedHtml.replace(
 );
 
 const wordCount = (post.content || '').trim().split(/\s+/).filter(Boolean).length;
+const readTimeLabel = post.readTime || `${Math.max(1, Math.ceil(wordCount / 200))} min read`;
 const origin = (Astro.site?.toString() || 'https://shreesh.algoqx.tech').replace(/\/$/, '');
 const postUrl = `${origin}/blog/${post.slug}`;
+const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(postUrl)}`;
+const liShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl)}`;
 
 const articleJsonLd = {
   '@context': 'https://schema.org',
@@ -77,56 +82,60 @@ const articleJsonLd = {
       {data.site.blogBackText}
     </a>
 
-    <header class="space-y-3 border-b border-neutral-800/80 pb-6">
-      <div class="font-mono text-xs text-neutral-500">
-        <time datetime={post.date}>{post.date}</time>{post.readTime ? ` · ${post.readTime}` : ''}
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white text-balance">
-        {post.title.toLowerCase()}
-      </h1>
-      {post.excerpt && (
-        <p class="text-sm text-neutral-400 leading-relaxed max-w-[65ch]">{post.excerpt.toLowerCase()}</p>
-      )}
-      {Array.isArray(post.tags) && post.tags.length > 0 && (
-        <div class="flex flex-wrap gap-2 pt-1">
-          {post.tags.map((tag) => (
-            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-neutral-900/80 text-neutral-300 border border-neutral-800">
-              {tag.toLowerCase()}
-            </span>
-          ))}
+    <SpotlightCard client:load className="p-6">
+      <header class="space-y-3">
+        <div class="font-mono text-xs text-neutral-500">
+          <time datetime={post.date}>{post.date}</time> · {readTimeLabel}
         </div>
-      )}
-    </header>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white text-balance">
+          <ScrambleText client:load text={post.title.toLowerCase()} />
+        </h1>
+        {post.excerpt && (
+          <p class="text-sm text-neutral-400 leading-relaxed max-w-[65ch]">{post.excerpt.toLowerCase()}</p>
+        )}
+        {Array.isArray(post.tags) && post.tags.length > 0 && (
+          <div class="flex flex-wrap gap-2 pt-1">
+            {post.tags.map((tag) => (
+              <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-neutral-900/80 text-neutral-300 border border-neutral-800">
+                {tag.toLowerCase()}
+              </span>
+            ))}
+          </div>
+        )}
+      </header>
+    </SpotlightCard>
 
     <BlogReaderEnhancer client:load headings={headings} wordCount={wordCount} url={postUrl} />
 
     <div class="prose-minimal pt-2" set:html={renderedContent} />
 
+    <div class="pt-8 border-t border-neutral-800/80 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-neutral-500">
+      <span>share this post</span>
+      <div class="flex items-center gap-4">
+        <a href={xShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">x.com ↗</a>
+        <a href={liShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">linkedin ↗</a>
+      </div>
+    </div>
+
     {(prevPost || nextPost) && (
-      <nav aria-label="Post navigation" class="pt-10 mt-10 border-t border-neutral-800/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <nav aria-label="Post navigation" class="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         {prevPost ? (
-          <a
-            href={`/blog/${prevPost.slug}`}
-            class="group rounded-xl border border-neutral-800/80 bg-neutral-900/25 p-4 hover:border-accent/50 hover:bg-neutral-900/50 transition-all"
-          >
+          <SpotlightCard client:load href={`/blog/${prevPost.slug}`} className="p-4">
             <span class="font-mono text-[11px] text-neutral-500 block mb-1">← newer</span>
             <span class="text-sm font-medium text-neutral-200 group-hover:text-accent transition-colors line-clamp-1">
               {prevPost.title.toLowerCase()}
             </span>
-          </a>
+          </SpotlightCard>
         ) : (
           <div />
         )}
         {nextPost && (
-          <a
-            href={`/blog/${nextPost.slug}`}
-            class="group rounded-xl border border-neutral-800/80 bg-neutral-900/25 p-4 hover:border-accent/50 hover:bg-neutral-900/50 transition-all sm:text-right"
-          >
+          <SpotlightCard client:load href={`/blog/${nextPost.slug}`} className="p-4 sm:text-right">
             <span class="font-mono text-[11px] text-neutral-500 block mb-1">older →</span>
             <span class="text-sm font-medium text-neutral-200 group-hover:text-accent transition-colors line-clamp-1">
               {nextPost.title.toLowerCase()}
             </span>
-          </a>
+          </SpotlightCard>
         )}
       </nav>
     )}
