@@ -117,6 +117,7 @@ export interface PortfolioData {
 
 export interface KVLike {
   get<T = unknown>(key: string, type: 'json'): Promise<T | null>;
+  get(key: string): Promise<string | null>;
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
   delete(key: string): Promise<void>;
 }
@@ -124,6 +125,8 @@ export interface KVLike {
 export interface RuntimeEnv {
   STRAPI_API_URL?: string;
   STRAPI_API_TOKEN?: string;
+  STRAPI_ADMIN_TOKEN?: string;
+  MCP_OAUTH_PASSWORD?: string;
   REVALIDATE_SECRET?: string;
   PORTFOLIO_CACHE?: KVLike;
 }
