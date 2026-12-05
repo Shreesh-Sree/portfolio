@@ -10,11 +10,10 @@ export default function KeyboardNav() {
       const map: Record<string, string> = {
         h: '/',
         b: '/blog',
-        w: '/work',
+        w: '/#work',
         p: '/projects',
-        n: '/now',
-        s: '/stack',
-        u: '/uses',
+        n: '/#now',
+        s: '/#stack',
       };
       const dest = map[e.key.toLowerCase()];
       if (dest && window.location.pathname !== dest) {

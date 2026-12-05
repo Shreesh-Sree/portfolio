@@ -5,11 +5,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const runtimeEnv = (locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
   const expectedSecret = runtimeEnv?.REVALIDATE_SECRET;
 
-  if (expectedSecret) {
+  // Without a configured secret nobody may purge the cache.
+  {
     const provided =
       request.headers.get('x-revalidate-secret') ||
       new URL(request.url).searchParams.get('secret');
-    if (provided !== expectedSecret) {
+    if (!expectedSecret || provided !== expectedSecret) {
       return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' },

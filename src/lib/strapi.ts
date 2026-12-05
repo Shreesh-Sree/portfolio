@@ -1,3 +1,4 @@
+import { sectionHref } from './home';
 export interface Profile {
   name: string;
   handle?: string;
@@ -156,6 +157,7 @@ export interface RuntimeEnv {
   STRAPI_API_URL?: string;
   STRAPI_API_TOKEN?: string;
   STRAPI_ADMIN_TOKEN?: string;
+  GITHUB_TOKEN?: string;
   MCP_OAUTH_PASSWORD?: string;
   REVALIDATE_SECRET?: string;
   PORTFOLIO_CACHE?: KVLike;
@@ -244,7 +246,7 @@ export async function getPortfolioData(runtimeEnv?: RuntimeEnv): Promise<Portfol
 
   if (kv) {
     try {
-      await kv.put(PORTFOLIO_CACHE_KEY, JSON.stringify(fresh), { expirationTtl: 300 });
+      await kv.put(PORTFOLIO_CACHE_KEY, JSON.stringify(fresh), { expirationTtl: 60 });
     } catch {
       // Non-fatal if KV write fails
     }
@@ -256,7 +258,7 @@ export async function getPortfolioData(runtimeEnv?: RuntimeEnv): Promise<Portfol
 export function buildCommandEntries(data: PortfolioData) {
   const entries: { id: string; group: string; label: string; hint?: string; href: string; external?: boolean }[] = [];
 
-  for (const item of data.site.navItems ?? []) {
+  for (const item of (data.site.navItems ?? []).filter((n) => n.href !== '/uses').map((n) => ({ ...n, href: sectionHref(n.href) }))) {
     entries.push({ id: `nav-${item.href}`, group: 'page', label: item.label, hint: `[${item.key}]`, href: item.href });
   }
   for (const post of data.thoughts) {

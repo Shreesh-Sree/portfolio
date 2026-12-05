@@ -8,7 +8,7 @@ const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
 ---
 
-<BaseLayout title={`${data.site.blogHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
+<BaseLayout title={`${data.site.blogHeading} — ${data.profile.name}`} description={`Writing by ${data.profile.name}: ${data.thoughts.map((t) => t.title).join(", ")}. Notes from a ${data.profile.role}.`} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
   <section class="block-section">
     <h1 class="section-title">{data.site.blogHeading}</h1>
     <ul class="rows">

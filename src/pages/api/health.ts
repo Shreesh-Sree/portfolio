@@ -25,10 +25,11 @@ export const GET: APIRoute = async ({ locals }) => {
       }
     );
   } catch (err) {
+    console.error('health check failed', err);
     return new Response(
       JSON.stringify({
         ok: false,
-        error: err instanceof Error ? err.message : 'Health check failed',
+        error: 'Health check failed',
         timestamp: new Date().toISOString(),
       }),
       {

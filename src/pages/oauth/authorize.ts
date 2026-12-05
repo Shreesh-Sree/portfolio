@@ -40,6 +40,7 @@ function renderAuthorizePage(params: {
   <div class="card">
     <h1><span class="accent">#</span> authorize strapi mcp</h1>
     <p><strong>${escapeHtml(params.clientName)}</strong> requests access to your Strapi CMS MCP server.</p>
+    <p>After approval you are sent to <strong>${escapeHtml(new URL(params.redirectUri).host)}</strong>. Cancel if you do not recognise it.</p>
     ${params.error ? `<div class="err">${escapeHtml(params.error)}</div>` : ''}
     <form method="POST" action="/oauth/authorize">
       <input type="hidden" name="client_id" value="${escapeHtml(params.clientId)}" />
@@ -133,8 +134,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return new Response(check.message, { status: 400 });
   }
 
+  // shortcut: KV counts are eventually consistent, so this only slows guessing; use the rate limiting binding for a hard cap
+  const attemptsKey = `oauth:attempts:${request.headers.get('cf-connecting-ip') || 'unknown'}`;
+  const attempts = Number(await env!.PORTFOLIO_CACHE!.get(attemptsKey)) || 0;
+  if (attempts >= 5) return new Response('Too many attempts. Try again in 15 minutes.', { status: 429 });
+
   const expectedPass = env?.MCP_OAUTH_PASSWORD || '';
   if (!expectedPass || !timingSafeEqual(passphrase, expectedPass)) {
+    await env!.PORTFOLIO_CACHE!.put(attemptsKey, String(attempts + 1), { expirationTtl: 900 });
     return renderAuthorizePage({
       clientId,
       clientName: check.clientName,

@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Timeline from '../components/Timeline.astro';
 import LocalTime from '../components/LocalTime.astro';
 import Repos from '../components/Repos.astro';
-import { githubUser, ranked, splitWork } from '../lib/home';
+import { githubUser, headline, ranked, schooling, splitWork } from '../lib/home';
+import { featured } from '../lib/stats';
 import PixelIcon from '../components/PixelIcon.astro';
 import { socialIcon } from '../lib/pixel';
 import StackList from '../components/StackList.astro';
@@ -14,11 +15,14 @@ import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../lib/s
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
 const home = data.profile.home ?? {};
-const github = await getGitHubData(githubUser(data.profile.github), runtimeEnv?.PORTFOLIO_CACHE, home.hiddenRepos);
-const pulls = github.pulls.filter((pr) => !home.hiddenRepos?.some((r) => r === pr.repo || pr.repo.startsWith(`${r}/`))).slice(0, 8);
+const github = await getGitHubData(githubUser(data.profile.github), runtimeEnv?.PORTFOLIO_CACHE, runtimeEnv?.GITHUB_TOKEN);
+// The CMS hide list may name a repository whose pull requests should stay off the page.
+const pulls = github.pulls.filter((pr) => !home.hiddenRepos?.includes(pr.repo)).slice(0, 8);
 const projects = ranked(data.projects, home.featuredProjects, (p) => p.slug).slice(0, 3);
 const { professional, side } = splitWork(ranked(data.experiences, home.featuredWork, (e) => e.company), home.sideTypes);
-const repos = github.repos.filter((r) => !home.hiddenRepos?.includes(r.name)).slice(0, 6);
+const repos = featured(github.repos);
+const study = home.education ? schooling(home.education, home.recognition ?? []) : undefined;
+const awards = study?.elsewhere ?? home.recognition ?? [];
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
 
@@ -53,7 +57,7 @@ const links = (data.site.socialLinks ?? [])
     </p>
   </header>
 
-  <Contributions heading={home.commitsHeading} url={data.profile.github} total={github.total} days={github.days} />
+  <Contributions url={data.profile.github} total={github.total} days={github.days} repos={github.repos} orgWork={github.orgWork} orgPulls={github.orgPulls} user={github.user} />
 
   <section class="block-section">
     <div class="section-head">
@@ -80,7 +84,7 @@ const links = (data.site.socialLinks ?? [])
 
   {pulls.length > 0 && (
     <section id="open-source" class="block-section">
-      <h2 class="section-title">{home.pullsHeading || 'pull requests'}</h2>{home.notes?.pulls && <p class="sketch">{home.notes.pulls}</p>}
+      <h2 class="section-title">merged upstream</h2>
       <ul class="rows">
         {pulls.map((pr) => (
           <li>
@@ -94,10 +98,9 @@ const links = (data.site.socialLinks ?? [])
     </section>
   )}
 
-  <section class="block-section">
+  <section id="work" class="block-section">
     <div class="section-head">
       <h2 class="section-title">{home.workHeading || 'professional work'}</h2>{home.notes?.work && <p class="sketch">{home.notes.work}</p>}
-      <a href="/work">{data.site.workViewAllText}</a>
     </div>
     <Timeline items={professional} />
   </section>
@@ -125,15 +128,14 @@ const links = (data.site.socialLinks ?? [])
 
   {repos.length > 0 && (
     <section id="github" class="block-section">
-      <h2 class="section-title">{home.reposHeading || 'from github'}</h2>{home.notes?.repos && <p class="sketch">{home.notes.repos}</p>}
+      <h2 class="section-title">from my github</h2>
       <Repos repos={repos} />
     </section>
   )}
 
-  <section class="block-section">
+  <section id="now" class="block-section">
     <div class="section-head">
       <h2 class="section-title">{data.site.nowHeading || 'now'}</h2>
-      <a href="/now">{data.site.nowViewAllText || 'full now'}</a>
     </div>
     <p class="prose-line">{data.now.focus.toLowerCase()}</p>
     <dl class="stack">
@@ -141,10 +143,9 @@ const links = (data.site.socialLinks ?? [])
     </dl>
   </section>
 
-  <section class="block-section">
+  <section id="stack" class="block-section">
     <div class="section-head">
       <h2 class="section-title">{data.site.stackHeading || 'stack'}</h2>
-      <a href="/stack">{data.site.stackViewAllText || 'all stack'}</a>
     </div>
     <StackList stacks={data.stacks} icons={home.icons} />
   </section>
@@ -152,9 +153,19 @@ const links = (data.site.socialLinks ?? [])
 
   {(home.education || home.recognition?.length) && (
     <section id="about" class="block-section">
-      <h2 class="section-title">{home.aboutHeading || 'about'}</h2>
-      {home.education && <p class="prose-line">{home.education}</p>}
-      <ul class="plain">{(home.recognition ?? []).map((line) => <li>{line}</li>)}</ul>
+      <h2 class="section-title">{home.aboutHeading || 'where i study'}</h2>
+      {study && (
+        <div class="study">
+          <h3>{study.school}</h3>
+          <p>{study.degree}</p>
+          {study.facts.length > 0 && <ul class="facts">{study.facts.map((f) => <li>{f}</li>)}</ul>}
+          {study.there.map(headline).map((a) => <p class="earned"><strong>{a.title}</strong> {a.detail}</p>)}
+        </div>
+      )}
+      {awards.length > 0 && <h3 class="sub-title">awards and certifications</h3>}
+      <ul class="awards">
+        {awards.map(headline).map((a) => <li><h4>{a.title}</h4>{a.detail && <p>{a.detail}</p>}</li>)}
+      </ul>
     </section>
   )}
   {home.contactHeading && data.profile.email && (

@@ -6,6 +6,7 @@ import MobileMenu from '../components/MobileMenu';
 import type { Profile, SiteConfig } from '../lib/strapi';
 import Motion from '../components/Motion.astro';
 import AsciiSky from '../components/AsciiSky.astro';
+import { sectionHref } from '../lib/home';
 import { breadcrumbs, jsonForScript, metaDescription } from '../lib/seo';
 import '../styles/global.css';
 
@@ -41,7 +42,7 @@ const path = Astro.url.pathname;
 const home = profile?.home;
 const hidden = home?.hiddenNav ?? ['/now', '/uses'];
 const nav = [
-  ...(site.navItems ?? []).filter((item) => !hidden.includes(item.href)),
+  ...(site.navItems ?? []).filter((item) => !hidden.includes(item.href)).map((item) => ({ ...item, href: sectionHref(item.href) })),
   ...(home?.contactHeading ? [{ key: '', href: '/#contact', label: 'hello' }] : []),
 ];
 
@@ -85,7 +86,7 @@ const verification = profile?.home?.verification;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
-    <meta name="theme-color" content="#03040a" />
+    <meta name="theme-color" content="#070503" />
     {profile?.name && <meta name="author" content={profile.name} />}
     <link rel="canonical" href={canonicalUrl} />
 

@@ -6,6 +6,7 @@ import cloudflare from '@astrojs/cloudflare';
 export default defineConfig({
   site: 'https://shreesh.algoqx.tech',
   output: 'server',
+  redirects: { '/work': '/#work', '/stack': '/#stack', '/now': '/#now', '/uses': '/' },
   security: {
     checkOrigin: false,
   },

@@ -6,7 +6,7 @@ const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?
 const data = await getPortfolioData(runtimeEnv);
 ---
 
-<BaseLayout title={`${data.site.projectsHeading} — ${data.profile.name}`} description={data.profile.role} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
+<BaseLayout title={`${data.site.projectsHeading} — ${data.profile.name}`} description={`Projects by ${data.profile.name}: ${data.projects.map((p) => p.title).join(", ")}.`} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
   <section class="block-section">
     <h1 class="section-title">{data.site.projectsHeading}</h1>
     <ul class="entries">

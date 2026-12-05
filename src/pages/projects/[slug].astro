@@ -45,7 +45,7 @@ const projectJsonLd = {
 
 <BaseLayout
   title={`${project.title.toLowerCase()} — ${data.profile.name}`}
-  description={project.tagline || project.description}
+  description={[project.tagline, project.description].filter(Boolean).join(". ").replace(/\.\./g, ".")}
   site={data.site}
   profile={data.profile}
   commandEntries={buildCommandEntries(data)}

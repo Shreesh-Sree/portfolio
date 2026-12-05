@@ -7,7 +7,8 @@
 </div>
 
 <script>
-  const GLYPHS = '  ..·::-~=+*x%#@';
+  // code characters, ordered from faint to dense, so the cloud reads as a drifting block of source
+  const GLYPHS = '  ..::;-=/\\<>+{}01#';
   let stop: (() => void) | undefined;
 
   // seeded, so the sky stays put across pages and resizes
@@ -30,55 +31,59 @@
     const sky = glyphs?.parentElement;
     if (!glyphs || !glow || !light || !sky || !ctx || !gctx) return;
 
-    // Painted once per page and resize, so it costs nothing while reading.
+    // The sky never stops: the noise field slides a little on every frame. Glyphs are drawn at a low
+    // frame rate and the glow is a tiny copy scaled up, which keeps it cheap enough to run forever.
+    const small = matchMedia('(pointer: coarse)').matches;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cw = small ? 11 : 9, ch = small ? 16 : 13;
+    let t = 0;
     const paint = () => {
-      const w = (glyphs.width = glow.width = light.width = glyphs.clientWidth), h = (glyphs.height = glow.height = light.height = glyphs.clientHeight);
-      const cw = 8, ch = 12;
+      const w = glyphs.clientWidth, h = glyphs.clientHeight;
+      if (glyphs.width !== w || (!small && glyphs.height !== h)) {
+        glyphs.width = light.width = w;
+        glyphs.height = light.height = h;
+        glow.width = Math.ceil(w / 7);
+        glow.height = Math.ceil(h / 7);
+      }
+      ctx.clearRect(0, 0, glyphs.width, glyphs.height);
+      ctx.font = "10px 'Departure Mono', monospace";
       for (let row = 0; row * ch < h; row++) {
         for (let col = 0; col * cw < w; col++) {
           // domain warp turns flat noise into wisps
-          const x = col / 26, y = row / 15;
-          const d = Math.max(0, fbm(x + fbm(x, y + 7) * 2.6, y + fbm(x + 3, y) * 2.6) - 0.46) * 2.9;
-          const star = hash(col + 11, row + 5) > 0.9965;
-          if (d < 0.07 && !star) continue;
-          const hue = 205 + noise(col / 55, row / 33) * 140;
-          ctx.font = `${star ? 13 : 10}px 'Departure Mono', monospace`;
-          ctx.fillStyle = star ? 'hsla(220, 100%, 93%, 0.95)' : `hsla(${hue}, 68%, ${48 + d * 34}%, ${Math.min(0.95, 0.2 + d)})`;
-          ctx.fillText(star ? (hash(row, col) > 0.6 ? '✦' : '+') : GLYPHS[Math.min(GLYPHS.length - 1, Math.floor(d * GLYPHS.length))], col * cw, row * ch);
+          const x = col / 24 + t, y = row / 14 - t * 0.55;
+          const d = Math.max(0, fbm(x + fbm(x, y + 7 + t) * 2.6, y + fbm(x + 3 - t, y) * 2.6) - 0.46) * 2.9;
+          const star = hash(col + 11, row + 5) > 0.998;
+          if (d < 0.08 && !star) continue;
+          const hue = 20 + noise(col / 55 + t, row / 33) * 30;
+          ctx.fillStyle = star ? `hsla(46, 100%, 76%, ${0.2 + 0.4 * Math.abs(Math.sin(t * 9 + col))})` : `hsla(${hue}, 82%, ${44 + d * 22}%, ${Math.min(0.95, 0.2 + d)})`;
+          ctx.fillText(star ? (hash(row, Math.floor(t * 6) + col) > 0.5 ? '1' : '0') : GLYPHS[Math.min(GLYPHS.length - 1, Math.floor(d * GLYPHS.length))], col * cw, row * ch);
         }
       }
-      gctx.drawImage(glyphs, 0, 0);
-      light.getContext('2d')!.drawImage(glyphs, 0, 0);
+      gctx.clearRect(0, 0, glow.width, glow.height);
+      gctx.drawImage(glyphs, 0, 0, glow.width, glow.height);
+      const lit = light.getContext('2d')!;
+      lit.clearRect(0, 0, light.width, light.height);
+      if (!small) lit.drawImage(glyphs, 0, 0);
     };
     paint();
     document.fonts.ready.then(paint);
-    // Mobile browsers fire resize whenever the address bar slides; only a new width needs a repaint.
-    let width = innerWidth;
-    const resize = () => { if (innerWidth !== width) { width = innerWidth; paint(); } };
-    addEventListener('resize', resize);
+    let scrolled = 0;
+    const scrolling = () => { scrolled = performance.now(); };
+    addEventListener('scroll', scrolling, { passive: true });
+    const timer = still ? 0 : window.setInterval(() => { if (!document.hidden && performance.now() - scrolled > 160) { t += small ? 0.03 : 0.018; paint(); } }, small ? 160 : 90);
 
-    // The pointer only moves layers and a mask; the glyphs are never redrawn, so it stays cheap.
-    let frame = 0, x = innerWidth / 2, y = innerHeight / 3, tx = x, ty = y;
-    const ease = () => {
-      x += (tx - x) * 0.07;
-      y += (ty - y) * 0.07;
-      sky.style.setProperty('--mx', `${x}px`);
-      sky.style.setProperty('--my', `${y}px`);
-      sky.style.setProperty('--px', `${(x / innerWidth - 0.5) * -26}px`);
-      sky.style.setProperty('--py', `${(y / innerHeight - 0.5) * -26}px`);
-      frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(ease) : 0;
-    };
     const follow = (event: PointerEvent) => {
-      tx = event.clientX;
-      ty = event.clientY;
+      sky.style.setProperty('--mx', `${event.clientX}px`);
+      sky.style.setProperty('--my', `${event.clientY}px`);
       sky.classList.add('lit');
-      frame ||= requestAnimationFrame(ease);
     };
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) addEventListener('pointermove', follow, { passive: true });
+    addEventListener('pointermove', follow, { passive: true });
+    addEventListener('resize', paint);
 
     stop = () => {
-      cancelAnimationFrame(frame);
-      removeEventListener('resize', resize);
+      clearInterval(timer);
+      removeEventListener('scroll', scrolling);
+      removeEventListener('resize', paint);
       removeEventListener('pointermove', follow);
     };
   }

@@ -2,18 +2,21 @@
 import type { Experience } from '../lib/strapi';
 interface Props { items: Experience[] }
 ---
-<ol class="timeline">
+<ol class="log">
   {Astro.props.items.map((e) => (
     <li>
-      <p class="entry-meta"><span>{e.period.toLowerCase()}</span>{e.type && <span>{e.type.toLowerCase()}</span>}</p>
-      <h3>{e.role.toLowerCase()} at {e.company.toLowerCase()}</h3>
-      <p class="entry-text">{e.summary.toLowerCase()}</p>
-      {e.highlights?.length ? (
-        <details>
-          <summary>details</summary>
-          <ul>{e.highlights.map((h) => <li>{h}</li>)}</ul>
-        </details>
-      ) : null}
+      <p class="log-when"><span>{e.period.toLowerCase()}</span>{e.type && <small>{e.type.toLowerCase()}</small>}</p>
+      <div>
+        <h3>{e.company.toLowerCase()}</h3>
+        <p class="log-role">{e.role.toLowerCase()}</p>
+        <p class="log-text">{e.summary.toLowerCase()}</p>
+        {e.highlights?.length ? (
+          <details>
+            <summary>what i did</summary>
+            <ul>{e.highlights.map((h) => <li>{h}</li>)}</ul>
+          </details>
+        ) : null}
+      </div>
     </li>
   ))}
 </ol>

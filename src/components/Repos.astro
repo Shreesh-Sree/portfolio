@@ -1,15 +1,24 @@
 ---
 import type { Repo } from '../lib/github';
 interface Props { repos: Repo[] }
+const dot: Record<string, string> = { Go: '#ffd84a', Rust: '#ff6f14', Python: '#ffa51f', TypeScript: '#ffc76e', Shell: '#b9470a' };
+const split = (name: string) => (name.includes('/') ? name.split('/') : ['', name]);
 ---
-<ul class="rows">
-  {Astro.props.repos.map((repo) => (
-    <li>
-      <a href={repo.url} target="_blank" rel="noreferrer">
-        <span>{repo.name}</span>
-        <small>{[repo.language, repo.stars ? `${repo.stars} stars` : ''].filter(Boolean).join(', ')}</small>
-        <p>{repo.description}</p>
-      </a>
-    </li>
-  ))}
+<ul class="repo-grid">
+  {Astro.props.repos.map((repo) => {
+    const [owner, name] = split(repo.name);
+    return (
+      <li>
+        <a href={repo.url} target="_blank" rel="noreferrer">
+          <h3>{name}</h3>
+          {owner && <small>in {owner.toLowerCase()}</small>}
+          {repo.description && <p>{repo.description}</p>}
+          <footer>
+            {repo.language && <span><i style={`background:${dot[repo.language] ?? '#8a7d68'}`} />{repo.language.toLowerCase()}</span>}
+            {repo.stars > 0 && <span>{repo.stars} stars</span>}
+          </footer>
+        </a>
+      </li>
+    );
+  })}
 </ul>

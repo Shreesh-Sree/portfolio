@@ -1,33 +1,73 @@
 ---
-import type { Day } from '../lib/github';
-interface Props { heading?: string; url?: string; total: string; days: Day[] }
-const { heading, url, total, days } = Astro.props;
+import { contributionStats, languageShares } from '../lib/stats';
+import type { Day, Repo, Profile, OrgRepo } from '../lib/github';
+interface Props { heading?: string; url?: string; total: string; days: Day[]; repos: Repo[]; orgWork: OrgRepo[]; orgPulls: number; user?: Profile }
+const { heading, url, total, days, repos, orgWork, orgPulls, user } = Astro.props;
+const orgCommits = orgWork.reduce((sum, r) => sum + r.commits, 0);
+const topCommits = orgWork[0]?.commits ?? 1;
 const utc = (date: string) => new Date(`${date}T00:00:00Z`);
+const format = (date: string, options: Intl.DateTimeFormatOptions) => utc(date).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' }).toLowerCase();
 const lead = days.length ? utc(days[0].date).getUTCDay() : 0;
 const weeks = Math.ceil((lead + days.length) / 7);
-const month = (date: string) => utc(date).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-// One label per month, placed on its first week; labels closer than three columns would overlap.
-const months = days
-  .map((d, i) => ({ name: month(d.date), week: Math.floor((lead + i) / 7) + 1 }))
-  .filter((m, i, all) => i === 0 || m.name !== all[i - 1].name)
-  .filter((m, i, all) => !all[i + 1] || all[i + 1].week - m.week >= 3);
+const stats = contributionStats(days);
+const peak = Math.max(1, ...stats.months.map((m) => m.count));
+const languages = languageShares(repos);
+const tiles = [
+  { value: total, label: 'contributions this year' },
+  { value: stats.active, label: 'days with commits' },
+  { value: stats.longest, label: 'day longest streak' },
+  { value: stats.best.count, label: stats.best.date ? `best day, ${format(stats.best.date, { month: 'short', day: 'numeric' })}` : 'best day' },
+  ...(orgCommits ? [{ value: orgCommits.toLocaleString('en-US'), label: 'commits in my organisations' }] : []),
+  ...(orgPulls ? [{ value: orgPulls.toLocaleString('en-US'), label: 'pull requests merged there' }] : []),
+  ...(user ? [{ value: user.repos, label: 'public repositories' }, { value: user.followers, label: 'followers' }] : []),
+];
 ---
 {days.length > 0 && (
-  <section class="block-section">
-    <h2 class="section-title">{heading || 'contributions'}</h2>
-    <p class="section-note">{total} contributions on <a href={url}>github</a> in the last twelve months.</p>
-    <div class="graph-card">
-      <div class="graph-scroll" tabindex="0" role="img" aria-label={`GitHub contribution graph: ${total} contributions in the last year`}>
-        <div class="graph-body" aria-hidden="true" style={`--weeks:${weeks}`}>
-          <div class="graph-months">{months.map((m) => <span style={`grid-column:${m.week}`}>{m.name}</span>)}</div>
-          <div class="graph-days"><span>Mon</span><span>Wed</span><span>Fri</span></div>
-          <div class="graph">
-            {Array.from({ length: lead }).map(() => <i class="blank" />)}
-            {days.map((d) => <i class={`l${d.level}`} title={d.label} />)}
-          </div>
-        </div>
+  <section id="activity" class="block-section gh">
+    <h2 class="section-title">{heading || 'github activity'}</h2>
+    <ul class="gh-tiles">{tiles.map((t) => <li><strong>{t.value}</strong><span>{t.label}</span></li>)}</ul>
+
+    <figure class="gh-panel">
+      <figcaption><span>every day, last twelve months</span><a href={url} target="_blank" rel="noreferrer">view on github</a></figcaption>
+      <div class="gh-heat" style={`--weeks:${weeks}`} role="img" aria-label={`GitHub contribution calendar: ${total} contributions in the last year`}>
+        {Array.from({ length: lead }).map(() => <i class="blank" />)}
+        {days.map((d) => <i class={`l${d.level}`} title={d.label} />)}
       </div>
-      <p class="graph-key" aria-hidden="true">Less {[0, 1, 2, 3, 4].map((l) => <i class={`l${l}`} />)} More</p>
-    </div>
+    </figure>
+
+    <figure class="gh-panel">
+      <figcaption><span>month by month</span></figcaption>
+      <ol class="gh-months">
+        {stats.months.map((m) => (
+          <li title={`${m.count} contributions`}>
+            <b>{m.count}</b>
+            <i style={`height:${Math.max(2, (m.count / peak) * 100)}%`} />
+            <span>{format(`${m.month}-01`, { month: 'short' })}</span>
+          </li>
+        ))}
+      </ol>
+    </figure>
+
+    {orgWork.length > 0 && (
+      <figure class="gh-panel">
+        <figcaption><span>my commits in my organisations, all time</span></figcaption>
+        <ul class="gh-orgs">
+          {orgWork.map((r) => (
+            <li>
+              <a href={r.url} target="_blank" rel="noreferrer"><span>{r.name.toLowerCase()}</span><small>{r.commits.toLocaleString('en-US')}</small></a>
+              <i style={`width:${Math.max(1, (r.commits / topCommits) * 100)}%`} />
+            </li>
+          ))}
+        </ul>
+      </figure>
+    )}
+
+    {languages.length > 0 && (
+      <figure class="gh-panel">
+        <figcaption><span>what my own and organisation repositories are written in</span></figcaption>
+        <div class="gh-lang" aria-hidden="true">{languages.map((l, i) => <i class={`c${i}`} style={`flex-grow:${l.percent}`} />)}</div>
+        <ul class="gh-legend">{languages.map((l, i) => <li><i class={`c${i}`} />{l.name.toLowerCase()} <small>{l.percent}%</small></li>)}</ul>
+      </figure>
+    )}
   </section>
 )}

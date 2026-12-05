@@ -10,10 +10,10 @@ export const GET: APIRoute = async ({ site, locals }) => {
   const runtimeEnv = (locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
   const data = await getPortfolioData(runtimeEnv);
 
-  const staticPaths = ['/', '/blog', '/work', '/projects', '/now', '/stack', '/uses'];
+  const staticPaths = ['/', '/blog', '/projects'];
   const urls: { loc: string; lastmod?: string; changefreq: string; priority: string }[] = staticPaths.map((p) => ({
     loc: `${origin}${p}`,
-    changefreq: p === '/' || p === '/blog' || p === '/now' ? 'weekly' : 'monthly',
+    changefreq: p === '/' || p === '/blog' ? 'weekly' : 'monthly',
     priority: p === '/' ? '1.0' : '0.8',
   }));
 

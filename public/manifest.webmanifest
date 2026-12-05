@@ -3,8 +3,8 @@
   "short_name": "shreesh",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#03040a",
-  "theme_color": "#03040a",
+  "background_color": "#070503",
+  "theme_color": "#070503",
   "icons": [
     {
       "src": "/favicon.svg",
