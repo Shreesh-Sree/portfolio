@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <rect width="16" height="16" fill="#111111" />
-  <rect x="4" y="3" width="2" height="10" fill="#c4b5fd" />
-  <rect x="10" y="3" width="2" height="10" fill="#c4b5fd" />
-  <rect x="2" y="5" width="12" height="2" fill="#c4b5fd" />
-  <rect x="2" y="9" width="12" height="2" fill="#c4b5fd" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="i" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6dcd6"/><stop offset="1" stop-color="#9fb0ff"/></linearGradient><radialGradient id="g" cx=".25" cy=".15" r="1"><stop stop-color="#1c2250"/><stop offset="1" stop-color="#05060f"/></radialGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><g transform="translate(32 32) skewX(-11) translate(-32 -32)"><path d="M40.5 20.5C37.5 15.5 21.5 15 21.5 24.5C21.5 33.5 41 30.500 41 40C41 49.5 24 50 20 43.5" fill="none" stroke="url(#i)" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="45.500" r="3.8" fill="url(#i)"/></g></svg>

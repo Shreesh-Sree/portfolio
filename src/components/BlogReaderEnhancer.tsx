@@ -215,81 +215,31 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
       </div>
 
       {/* Compact Inline Reader Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-neutral-800/70 font-mono text-xs text-neutral-500">
-        <div className="flex items-center gap-2">
-          <span>{wordCount.toLocaleString()} words</span>
-          <span aria-hidden="true">·</span>
-          <span>{readTime}</span>
-          <span aria-hidden="true">·</span>
-          <span className="text-neutral-300">{Math.round(progress)}%</span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex items-center rounded-md border border-neutral-800 bg-neutral-950/60 p-0.5" role="group" aria-label="Text size">
+      <div className="reader-bar">
+        <span>{wordCount.toLocaleString()} words · {readTime} · {Math.round(progress)}% read</span>
+        <div>
+          <span role="group" aria-label="Text size">
             {(['sm', 'md', 'lg'] as const).map((sz) => (
-              <button
-                key={sz}
-                type="button"
-                onClick={() => setFontSize(sz)}
-                className={`px-2 py-0.5 rounded transition-colors ${
-                  fontSize === sz ? 'bg-neutral-800 text-accent' : 'text-neutral-500 hover:text-neutral-200'
-                }`}
-              >
+              <button key={sz} type="button" onClick={() => setFontSize(sz)} aria-pressed={fontSize === sz}>
                 {sz}
               </button>
             ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setFocusMode((v) => !v)}
-            className={`px-2 py-1 rounded-md border transition-colors ${
-              focusMode
-                ? 'border-accent/60 bg-accent/10 text-accent'
-                : 'border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent'
-            }`}
-            title="Toggle distraction-free mode (f)"
-          >
-            {focusMode ? 'focus: on' : 'focus'}
+          </span>
+          <button type="button" onClick={() => setFocusMode((v) => !v)} aria-pressed={focusMode} title="Toggle distraction-free mode (f)">
+            focus
           </button>
-
-          <button
-            type="button"
-            onClick={handleCopyMarkdown}
-            className="px-2 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
-          >
-            {copiedMd ? 'md ✓' : 'copy .md'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="px-2 py-1 rounded-md border border-neutral-800 bg-neutral-950/60 hover:border-accent/50 hover:text-accent transition-colors"
-          >
-            {copiedLink ? 'copied ✓' : 'link'}
-          </button>
+          <button type="button" onClick={handleCopyMarkdown}>{copiedMd ? 'copied' : 'copy .md'}</button>
+          <button type="button" onClick={handleCopyLink}>{copiedLink ? 'copied' : 'link'}</button>
         </div>
       </div>
 
       {/* Mobile Collapsible TOC */}
       {headings.length > 1 && (
-        <details className="lg:hidden rounded-xl border border-neutral-800/80 bg-neutral-900/25 px-4 py-3 group">
-          <summary className="cursor-pointer list-none font-mono text-xs text-neutral-400 flex items-center justify-between select-none">
-            <span>
-              <span className="text-accent mr-1.5">#</span> contents ({headings.length})
-            </span>
-            <span className="text-neutral-600 group-open:rotate-90 transition-transform duration-150">›</span>
-          </summary>
-          <nav aria-label="Table of contents" className="mt-3 space-y-1.5 border-t border-neutral-800/70 pt-3">
+        <details className="reader-toc">
+          <summary>in this story ({headings.length})</summary>
+          <nav aria-label="Table of contents">
             {headings.map((h) => (
-              <a
-                key={h.id}
-                href={`#${h.id}`}
-                className={`block font-mono text-xs transition-colors truncate ${
-                  h.level >= 3 ? 'pl-4' : ''
-                } ${activeId === h.id ? 'text-accent' : 'text-neutral-500 hover:text-neutral-200'}`}
-              >
-                {activeId === h.id ? '→ ' : '· '}
+              <a key={h.id} href={`#${h.id}`} className={h.level >= 3 ? 'sub' : ''} aria-current={activeId === h.id ? 'true' : undefined}>
                 {h.text.toLowerCase()}
               </a>
             ))}

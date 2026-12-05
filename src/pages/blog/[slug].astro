@@ -2,8 +2,6 @@
 import { marked } from 'marked';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogReaderEnhancer, { type TocHeading } from '../../components/BlogReaderEnhancer';
-import BorderBeamCard from '../../components/BorderBeamCard';
-import SpotlightCard from '../../components/SpotlightCard';
 import { withUtm } from '../../lib/seo';
 import { sanitizeHtml } from '../../lib/sanitize';
 import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
@@ -33,7 +31,7 @@ const usedIds = new Map<string, number>();
 const renderedContent = sanitizedHtml.replace(
   /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
   (_match, tag: string, attrs: string, inner: string) => {
-    const plainText = inner.replace(/<[^>]+>/g, '').trim();
+    const plainText = inner.replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]!).trim();
     const baseSlug = plainText
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, '')
@@ -87,95 +85,46 @@ const articleJsonLd = {
   tags={post.tags ?? []}
   jsonLd={articleJsonLd}
 >
-  <div class:list={['min-w-0 w-full', headings.length > 1 && 'lg:grid lg:grid-cols-[minmax(0,1fr)_210px] lg:gap-12 lg:items-start']}>
-    <article class="min-w-0 w-full max-w-full overflow-x-hidden space-y-6">
-      <a href="/blog" class="inline-block font-mono text-xs text-neutral-500 hover:text-accent transition-colors">
-        {data.site.blogBackText}
-      </a>
+  <div class="reading-wrap">
+    <article class="reading">
+      <a href="/blog">{data.site.blogBackText}</a>
 
-      <header class="space-y-4">
-        <div class="font-mono text-xs text-neutral-500">
-          <time datetime={post.date}>{post.date}</time> · {readTimeLabel}
-        </div>
-        <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white text-balance leading-[1.15]">
-          {post.title.toLowerCase()}
-        </h1>
-        {post.excerpt && (
-          <p class="text-[15px] text-neutral-400 leading-relaxed max-w-[64ch]">
-            {post.excerpt.toLowerCase()}
-          </p>
-        )}
+      <header>
+        <div><time datetime={post.date}>{new Date(post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toLowerCase()}</time> · {readTimeLabel}</div>
+        <h1>{post.title.toLowerCase()}</h1>
+        {post.excerpt && <p>{post.excerpt.toLowerCase()}</p>}
         {Array.isArray(post.tags) && post.tags.length > 0 && (
-          <div class="flex flex-wrap gap-2 pt-1">
-            {post.tags.map((tag) => (
-              <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-neutral-900/80 text-neutral-300 border border-neutral-800">
-                #{tag.toLowerCase()}
-              </span>
-            ))}
-          </div>
+          <ul class="reading-tags">{post.tags.map((tag) => <li>#{tag.toLowerCase()}</li>)}</ul>
         )}
       </header>
 
       <BlogReaderEnhancer client:load headings={headings} wordCount={wordCount} readTime={readTimeLabel} url={withUtm(postUrl, 'copy-link', 'share', post.slug)} rawMarkdown={post.content || ''} />
 
-      <div class="prose-minimal pt-2" set:html={renderedContent} />
+      <div class="prose-minimal" set:html={renderedContent} />
 
-      <BorderBeamCard client:load>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-xs">
-          <div class="text-neutral-400">
-            <span class="text-accent mr-1.5">#</span>
-            written by <span class="text-white">{profile.name.toLowerCase()}</span>
-          </div>
-          <div class="flex items-center gap-4 text-neutral-400">
-            <a href={xShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">share on x ↗</a>
-            <a href={liShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">linkedin ↗</a>
-            <a href={waShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">whatsapp ↗</a>
-          </div>
-        </div>
-      </BorderBeamCard>
+      <footer class="reading-end">
+        <p class="ornament" aria-hidden="true">· ✦ ·</p>
+        <p class="sketch">written by {profile.name.toLowerCase()}. thanks for reading.</p>
+        <p class="reading-share">
+          <a href={xShareUrl} target="_blank" rel="noreferrer">share on x</a>
+          <a href={liShareUrl} target="_blank" rel="noreferrer">linkedin</a>
+          <a href={waShareUrl} target="_blank" rel="noreferrer">whatsapp</a>
+        </p>
+      </footer>
 
       {(prevPost || nextPost) && (
-        <nav aria-label="Post navigation" class="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {prevPost ? (
-            <SpotlightCard client:load href={`/blog/${prevPost.slug}`} className="p-4">
-              <span class="font-mono text-[11px] text-neutral-500 block mb-1">← newer</span>
-              <span class="text-sm font-medium text-neutral-200 group-hover:text-accent transition-colors line-clamp-1">
-                {prevPost.title.toLowerCase()}
-              </span>
-            </SpotlightCard>
-          ) : (
-            <div />
-          )}
-          {nextPost && (
-            <SpotlightCard client:load href={`/blog/${nextPost.slug}`} className="p-4 sm:text-right">
-              <span class="font-mono text-[11px] text-neutral-500 block mb-1">older →</span>
-              <span class="text-sm font-medium text-neutral-200 group-hover:text-accent transition-colors line-clamp-1">
-                {nextPost.title.toLowerCase()}
-              </span>
-            </SpotlightCard>
-          )}
+        <nav aria-label="Post navigation" class="reading-more">
+          {prevPost && <a href={`/blog/${prevPost.slug}`}><small>newer</small>{prevPost.title.toLowerCase()}</a>}
+          {nextPost && <a href={`/blog/${nextPost.slug}`}><small>older</small>{nextPost.title.toLowerCase()}</a>}
         </nav>
       )}
     </article>
 
     {headings.length > 1 && (
-      <aside class="hidden lg:block sticky top-10 border-l border-neutral-800/80 pl-5">
-        <p class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 mb-3">
-          <span class="text-accent mr-1">#</span> on this page
-        </p>
-        <nav aria-label="Desktop table of contents" class="space-y-2">
-          {headings.map((h) => (
-            <a
-              href={`#${h.id}`}
-              data-toc-id={h.id}
-              class:list={[
-                'block font-mono text-xs leading-snug text-neutral-500 hover:text-accent transition-colors truncate',
-                h.level >= 3 && 'pl-3',
-              ]}
-            >
-              {h.text.toLowerCase()}
-            </a>
-          ))}
+      <aside class="reading-aside">
+        <p class="sketch">in this story</p>
+        <nav aria-label="Desktop table of contents">
+          {headings.map((h) => <a href={`#${h.id}`} data-toc-id={h.id} class:list={[h.level >= 3 && 'sub']}>{h.text.toLowerCase()}</a>)}
         </nav>
       </aside>
     )}
