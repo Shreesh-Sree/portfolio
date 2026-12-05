@@ -1,8 +1,8 @@
+import { runtimeEnv } from '../../lib/env';
 import type { APIRoute } from 'astro';
-import { getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
+import { getPortfolioData } from '../../lib/strapi';
 
-export const GET: APIRoute = async ({ locals }) => {
-  const runtimeEnv = (locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
+export const GET: APIRoute = async () => {
   try {
     const data = await getPortfolioData(runtimeEnv);
     return new Response(

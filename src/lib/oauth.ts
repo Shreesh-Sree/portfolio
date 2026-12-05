@@ -1,11 +1,5 @@
-import type { RuntimeEnv } from './strapi';
-
 export const OAUTH_ISSUER = 'https://shreesh.algoqx.tech';
 export const MCP_RESOURCE = `${OAUTH_ISSUER}/mcp`;
-
-export function getRuntimeEnv(locals: unknown): RuntimeEnv | undefined {
-  return (locals as { runtime?: { env?: RuntimeEnv } })?.runtime?.env;
-}
 
 export function jsonResponse(data: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(data), {

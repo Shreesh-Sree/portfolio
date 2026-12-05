@@ -1,4 +1,5 @@
 ---
+import { runtimeEnv } from '../lib/env';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Timeline from '../components/Timeline.astro';
 import LocalTime from '../components/LocalTime.astro';
@@ -10,9 +11,8 @@ import { socialIcon } from '../lib/pixel';
 import StackList from '../components/StackList.astro';
 import Contributions from '../components/Contributions.astro';
 import { getGitHubData } from '../lib/github';
-import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../lib/strapi';
+import { buildCommandEntries, getPortfolioData } from '../lib/strapi';
 
-const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
 const home = data.profile.home ?? {};
 const github = await getGitHubData(githubUser(data.profile.github), runtimeEnv?.PORTFOLIO_CACHE, runtimeEnv?.GITHUB_TOKEN);
@@ -23,6 +23,11 @@ const { professional, side } = splitWork(ranked(data.experiences, home.featuredW
 const repos = featured(github.repos);
 const study = home.education ? schooling(home.education, home.recognition ?? []) : undefined;
 const awards = study?.elsewhere ?? home.recognition ?? [];
+const profilePage = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: { '@type': 'Person', name: data.profile.name, url: 'https://shreesh.algoqx.tech', knowsAbout: data.stacks.flatMap((s) => s.items ?? []) },
+};
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
 
@@ -41,7 +46,7 @@ const links = (data.site.socialLinks ?? [])
   .filter((item) => Boolean(item.href));
 ---
 
-<BaseLayout title={`${data.profile.name}, ${data.profile.role}`} description={data.profile.bio} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
+<BaseLayout title={`${data.profile.name}, ${data.profile.role}`} description={`${data.profile.name}, ${data.profile.role} in ${data.profile.location.split(',')[0]}. ${data.profile.bio}`} jsonLd={profilePage} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
   <header class="hero">
     <h1 class="hero-name">{data.profile.name.toLowerCase()}</h1>
     <p class="hero-role">{data.profile.role.toLowerCase()} in {data.profile.location.split(',')[0].toLowerCase()}</p>

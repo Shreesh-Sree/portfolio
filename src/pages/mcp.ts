@@ -1,9 +1,10 @@
+import { runtimeEnv } from '../lib/env';
 import type { APIRoute } from 'astro';
-import { getRuntimeEnv, jsonResponse, OAUTH_ISSUER } from '../lib/oauth';
+import { jsonResponse, OAUTH_ISSUER } from '../lib/oauth';
 
 const RESOURCE_METADATA_HEADER = `Bearer resource_metadata="${OAUTH_ISSUER}/.well-known/oauth-protected-resource"`;
 
-async function handleMcpRequest(request: Request, locals: unknown): Promise<Response> {
+async function handleMcpRequest(request: Request): Promise<Response> {
   if (request.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -15,7 +16,7 @@ async function handleMcpRequest(request: Request, locals: unknown): Promise<Resp
     });
   }
 
-  const env = getRuntimeEnv(locals);
+  const env = runtimeEnv;
   const kv = env?.PORTFOLIO_CACHE;
   const authHeader = request.headers.get('authorization') || '';
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
@@ -72,7 +73,7 @@ async function handleMcpRequest(request: Request, locals: unknown): Promise<Resp
   });
 }
 
-export const GET: APIRoute = ({ request, locals }) => handleMcpRequest(request, locals);
-export const POST: APIRoute = ({ request, locals }) => handleMcpRequest(request, locals);
-export const DELETE: APIRoute = ({ request, locals }) => handleMcpRequest(request, locals);
-export const OPTIONS: APIRoute = ({ request, locals }) => handleMcpRequest(request, locals);
+export const GET: APIRoute = ({ request }) => handleMcpRequest(request);
+export const POST: APIRoute = ({ request }) => handleMcpRequest(request);
+export const DELETE: APIRoute = ({ request }) => handleMcpRequest(request);
+export const OPTIONS: APIRoute = ({ request }) => handleMcpRequest(request);

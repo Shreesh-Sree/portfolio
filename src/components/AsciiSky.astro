@@ -88,5 +88,6 @@
     };
   }
 
-  document.addEventListener('astro:page-load', start);
+  const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 600));
+  document.addEventListener('astro:page-load', whenIdle);
 </script>

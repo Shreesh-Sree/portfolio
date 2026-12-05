@@ -1,13 +1,13 @@
+import { runtimeEnv } from '../lib/env';
 import type { APIRoute } from 'astro';
-import { getPortfolioData, type RuntimeEnv } from '../lib/strapi';
+import { getPortfolioData } from '../lib/strapi';
 
 function escapeXml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
 
-export const GET: APIRoute = async ({ site, locals }) => {
+export const GET: APIRoute = async ({ site }) => {
   const origin = (site?.toString() || 'https://shreesh.algoqx.tech').replace(/\/$/, '');
-  const runtimeEnv = (locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
   const data = await getPortfolioData(runtimeEnv);
 
   const staticPaths = ['/', '/blog', '/projects'];

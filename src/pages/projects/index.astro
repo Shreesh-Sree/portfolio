@@ -1,8 +1,8 @@
 ---
+import { runtimeEnv } from '../../lib/env';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
+import { buildCommandEntries, getPortfolioData } from '../../lib/strapi';
 
-const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
 ---
 

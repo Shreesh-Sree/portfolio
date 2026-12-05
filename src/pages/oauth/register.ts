@@ -1,8 +1,9 @@
+import { runtimeEnv } from '../../lib/env';
 import type { APIRoute } from 'astro';
-import { getRuntimeEnv, jsonResponse, randomToken } from '../../lib/oauth';
+import { jsonResponse, randomToken } from '../../lib/oauth';
 
-export const POST: APIRoute = async ({ request, locals }) => {
-  const env = getRuntimeEnv(locals);
+export const POST: APIRoute = async ({ request }) => {
+  const env = runtimeEnv;
   const kv = env?.PORTFOLIO_CACHE;
   if (!kv) {
     return jsonResponse({ error: 'server_error', error_description: 'KV binding missing' }, 500);

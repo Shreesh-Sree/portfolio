@@ -1,13 +1,13 @@
 ---
+import { runtimeEnv } from '../../lib/env';
 import { marked } from 'marked';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogReaderEnhancer, { type TocHeading } from '../../components/BlogReaderEnhancer';
 import { withUtm } from '../../lib/seo';
 import { sanitizeHtml } from '../../lib/sanitize';
-import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
+import { buildCommandEntries, getPortfolioData } from '../../lib/strapi';
 
 const { slug } = Astro.params;
-const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
 const postIndex = data.thoughts.findIndex((p) => p.slug === slug);
 const post = postIndex >= 0 ? data.thoughts[postIndex] : undefined;

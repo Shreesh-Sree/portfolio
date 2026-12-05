@@ -27,7 +27,7 @@ export default function MobileMenu({ nav, currentPath }: Props) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-label={`${activeItem?.label || 'menu'}, ${open ? 'close' : 'open'} navigation`}
         className="inline-flex items-center gap-2 font-mono text-xs text-neutral-200 px-2.5 py-1.5 rounded-md border border-neutral-800 bg-neutral-900/50 hover:border-accent/50 transition-colors cursor-pointer"
       >
         <span className="px text-accent" aria-hidden="true" dangerouslySetInnerHTML={{ __html: open ? pixel.close : pixel.menu }} />

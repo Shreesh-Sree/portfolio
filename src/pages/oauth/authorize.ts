@@ -1,5 +1,6 @@
+import { runtimeEnv } from '../../lib/env';
 import type { APIRoute } from 'astro';
-import { escapeHtml, getRuntimeEnv, randomToken, timingSafeEqual } from '../../lib/oauth';
+import { escapeHtml, randomToken, timingSafeEqual } from '../../lib/oauth';
 
 interface OAuthClient {
   client_id: string;
@@ -63,7 +64,7 @@ function renderAuthorizePage(params: {
 }
 
 async function validateClientAndParams(
-  env: ReturnType<typeof getRuntimeEnv>,
+  env: typeof runtimeEnv,
   clientId: string,
   redirectUri: string,
   codeChallenge: string,
@@ -92,7 +93,7 @@ async function validateClientAndParams(
   return { ok: false, message: 'Unknown client_id' };
 }
 
-export const GET: APIRoute = async ({ request, locals }) => {
+export const GET: APIRoute = async ({ request }) => {
   const url = new URL(request.url);
   const clientId = url.searchParams.get('client_id') || '';
   const redirectUri = url.searchParams.get('redirect_uri') || '';
@@ -101,7 +102,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
   const codeChallengeMethod = url.searchParams.get('code_challenge_method') || 'S256';
   const scope = url.searchParams.get('scope') || 'mcp';
 
-  const env = getRuntimeEnv(locals);
+  const env = runtimeEnv;
   const check = await validateClientAndParams(env, clientId, redirectUri, codeChallenge, codeChallengeMethod);
   if (!check.ok) {
     return new Response(check.message, { status: 400 });
@@ -118,8 +119,8 @@ export const GET: APIRoute = async ({ request, locals }) => {
   });
 };
 
-export const POST: APIRoute = async ({ request, locals }) => {
-  const env = getRuntimeEnv(locals);
+export const POST: APIRoute = async ({ request }) => {
+  const env = runtimeEnv;
   const form = await request.formData();
   const clientId = String(form.get('client_id') || '');
   const redirectUri = String(form.get('redirect_uri') || '');

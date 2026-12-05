@@ -1,8 +1,8 @@
+import { runtimeEnv } from '../../lib/env';
 import type { APIRoute } from 'astro';
-import { fetchFreshPortfolioData, PORTFOLIO_CACHE_KEY, type RuntimeEnv } from '../../lib/strapi';
+import { fetchFreshPortfolioData, PORTFOLIO_CACHE_KEY } from '../../lib/strapi';
 
-export const POST: APIRoute = async ({ request, locals }) => {
-  const runtimeEnv = (locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
+export const POST: APIRoute = async ({ request }) => {
   const expectedSecret = runtimeEnv?.REVALIDATE_SECRET;
 
   // Without a configured secret nobody may purge the cache.

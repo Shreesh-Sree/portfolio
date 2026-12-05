@@ -6,7 +6,7 @@ import MobileMenu from '../components/MobileMenu';
 import type { Profile, SiteConfig } from '../lib/strapi';
 import Motion from '../components/Motion.astro';
 import AsciiSky from '../components/AsciiSky.astro';
-import { sectionHref } from '../lib/home';
+import { sectionHref, sentences } from '../lib/home';
 import { breadcrumbs, jsonForScript, metaDescription } from '../lib/seo';
 import '../styles/global.css';
 
@@ -70,12 +70,19 @@ const defaultJsonLd = profile
       url: origin,
       image: ogImageUrl,
       sameAs,
+      address: { '@type': 'PostalAddress', addressLocality: profile.location },
+      ...(home?.education ? { alumniOf: { '@type': 'CollegeOrUniversity', name: sentences(home.education)[0] } } : {}),
+      ...(home?.recognition?.length ? { award: home.recognition } : {}),
     }
   : null;
 
 const site_ = profile && { '@context': 'https://schema.org', '@type': 'WebSite', name: profile.name, url: origin, inLanguage: 'en', author: { '@type': 'Person', name: profile.name, url: origin } };
 const structuredData = [defaultJsonLd, site_, jsonLd, breadcrumbs(origin, cleanPath, title.split(' — ')[0])].filter(Boolean);
 const verification = profile?.home?.verification;
+const fontSheets = [
+  'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap',
+  'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Shantell+Sans:wght@300..600&display=swap',
+];
 ---
 
 <!doctype html>
@@ -93,7 +100,6 @@ const verification = profile?.home?.verification;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="40x40" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={`${profile?.name || 'Blog'} RSS`} href={`${origin}/rss.xml`} />
 
     <!-- Open Graph -->
@@ -126,11 +132,8 @@ const verification = profile?.home?.verification;
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
-      rel="stylesheet"
-    />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Shantell+Sans:wght@300..600&display=swap" rel="stylesheet" />
+    {fontSheets.map((href) => <link rel="stylesheet" href={href} media="print" onload="this.media='all'" />)}
+    <noscript>{fontSheets.map((href) => <link rel="stylesheet" href={href} />)}</noscript>
 
     {structuredData.map((entry) => <script type="application/ld+json" set:html={jsonForScript(entry)} />)}
     {verification?.google && <meta name="google-site-verification" content={verification.google} />}
