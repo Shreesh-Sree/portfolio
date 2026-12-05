@@ -64,7 +64,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
     const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-id]');
     links.forEach((link) => {
       const isMatch = link.dataset.tocId === activeId;
-      link.style.color = isMatch ? '#c4b5fd' : '';
+      link.style.color = isMatch ? '#ffb454' : '';
     });
   }, [activeId]);
 
@@ -209,7 +209,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
         aria-hidden="true"
       >
         <div
-          className="h-full bg-gradient-to-r from-[#c4b5fd]/40 via-[#c4b5fd] to-white transition-[width] duration-100"
+          className="h-full bg-gradient-to-r from-[#ffb454]/40 via-[#ffb454] to-white transition-[width] duration-100"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -261,7 +261,7 @@ export default function BlogReaderEnhancer({ headings, wordCount, readTime, url,
               cy="10"
               r="8"
               fill="none"
-              stroke="#c4b5fd"
+              stroke="#ffb454"
               strokeWidth="2"
               strokeDasharray={ringCircumference}
               strokeDashoffset={ringOffset}

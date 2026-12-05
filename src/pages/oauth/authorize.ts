@@ -27,12 +27,12 @@ function renderAuthorizePage(params: {
     body { margin:0; min-height:100vh; display:grid; place-items:center; background:#111111; color:#d1d5db; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; padding:24px; }
     .card { width:100%; max-width:420px; border:1px solid #262626; border-radius:10px; padding:24px; background:#161616; }
     h1 { margin:0 0 8px; font-size:18px; color:#fff; }
-    .accent { color:#c4b5fd; }
-    p { margin:0 0 16px; font-size:13px; color:#9ca3af; line-height:1.5; }
+    .accent { color:#ffb454; }
+    p { margin:0 0 16px; font-size:13px; color:#b3a690; line-height:1.5; }
     .err { margin-bottom:14px; padding:10px 12px; border-radius:6px; background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.35); color:#fca5a5; font-size:12px; }
-    label { display:block; font-size:12px; color:#9ca3af; margin-bottom:6px; }
+    label { display:block; font-size:12px; color:#b3a690; margin-bottom:6px; }
     input[type=password] { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:6px; border:1px solid #333; background:#111; color:#fff; font-family:inherit; font-size:14px; margin-bottom:16px; }
-    button { width:100%; padding:10px 14px; border-radius:6px; border:0; background:#c4b5fd; color:#111; font-family:inherit; font-weight:600; font-size:13px; cursor:pointer; }
+    button { width:100%; padding:10px 14px; border-radius:6px; border:0; background:#ffb454; color:#111; font-family:inherit; font-weight:600; font-size:13px; cursor:pointer; }
     button:hover { opacity:0.9; }
   </style>
 </head>

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { pixel } from '../lib/pixel';
 
 export interface CommandEntry {
@@ -14,10 +15,13 @@ interface Props {
   entries: CommandEntry[];
 }
 
+const headings: Record<string, string> = { page: 'pages', blog: 'writing', project: 'projects', link: 'elsewhere' };
+
 export default function CommandPalette({ entries }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(0);
+  const list = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -33,6 +37,16 @@ export default function CommandPalette({ entries }: Props) {
   useEffect(() => {
     setSelected(0);
   }, [query, open]);
+
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [selected]);
+
+  // The page behind must not scroll while the list is open.
+  useEffect(() => {
+    document.documentElement.classList.toggle('palette-open', open);
+    return () => document.documentElement.classList.remove('palette-open');
+  }, [open]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -78,70 +92,29 @@ export default function CommandPalette({ entries }: Props) {
         <kbd className="text-neutral-500">⌘k</kbd>
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-[14vh] px-4"
-          onClick={() => setOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command palette"
-        >
-          <div
-            className="w-full max-w-lg rounded-xl border border-neutral-800 bg-[#141414] shadow-2xl shadow-black/70 overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-neutral-800/80">
-              <span className="font-mono text-xs text-accent">#</span>
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="jump to page, post, project, or link..."
-                autoFocus
-                className="w-full bg-transparent text-sm text-white placeholder:text-neutral-500 focus:outline-none font-mono"
-              />
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="font-mono text-[11px] text-neutral-500 hover:text-neutral-300"
-              >
-                esc
-              </button>
+      {/* Rendered on the body: inside the blurred header a fixed overlay is trapped in the header's box. */}
+      {open && createPortal(
+        <div className="finder" onClick={() => setOpen(false)} role="dialog" aria-modal="true" aria-label="Search this site">
+          <div className="finder-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="finder-field">
+              <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="where to?" aria-label="Search" autoFocus />
+              <button type="button" onClick={() => setOpen(false)}>close</button>
             </div>
-
-            <div className="max-h-80 overflow-y-auto p-2 space-y-1">
-              {filtered.length === 0 ? (
-                <p className="py-6 text-center font-mono text-xs text-neutral-500">no matches found</p>
-              ) : (
-                filtered.map((item, idx) => (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target={item.external ? '_blank' : undefined}
-                    rel={item.external ? 'noreferrer' : undefined}
-                    onMouseEnter={() => setSelected(idx)}
-                    onClick={() => setOpen(false)}
-                    className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-                      idx === selected ? 'bg-neutral-800/80 text-white' : 'text-neutral-300 hover:bg-neutral-900'
-                    }`}
-                  >
-                    <div className="min-w-0 flex items-center gap-2.5">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-accent/80 shrink-0 w-16">
-                        {item.group}
-                      </span>
-                      <span className="truncate">{item.label.toLowerCase()}</span>
-                    </div>
-                    {item.hint && (
-                      <span className="font-mono text-[11px] text-neutral-500 shrink-0 truncate max-w-[16ch]">
-                        {item.hint.toLowerCase()}
-                      </span>
-                    )}
+            <div className="finder-list" ref={list} data-lenis-prevent>
+              {filtered.length === 0 && <p className="finder-empty">nothing matches “{query}”</p>}
+              {filtered.map((item, idx) => (
+                <div key={item.id}>
+                  {item.group !== filtered[idx - 1]?.group && <p className="finder-group">{headings[item.group] ?? item.group}</p>}
+                  <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} aria-selected={idx === selected} onMouseMove={() => setSelected(idx)} onClick={() => setOpen(false)}>
+                    <span>{item.label.toLowerCase()}</span>
+                    {item.hint && item.group === 'project' && <small>{item.hint.toLowerCase()}</small>}
                   </a>
-                ))
-              )}
+                </div>
+              ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
