@@ -24,7 +24,7 @@ function renderAuthorizePage(params: {
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>authorize mcp — shreesh.algoqx.tech</title>
   <style>
-    body { margin:0; min-height:100vh; display:grid; place-items:center; background:#111111; color:#d1d5db; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; padding:24px; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:#111111; color:#dbd6d1; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; padding:24px; }
     .card { width:100%; max-width:420px; border:1px solid #262626; border-radius:10px; padding:24px; background:#161616; }
     h1 { margin:0 0 8px; font-size:18px; color:#fff; }
     .accent { color:#ffb454; }

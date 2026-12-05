@@ -76,7 +76,7 @@
   min-width: 0;
   font-size: 15.5px;
   line-height: 1.75;
-  color: #d1d5db;
+  color: #dbd6d1;
   overflow-wrap: break-word;
 }
 
@@ -99,7 +99,7 @@
   padding-top: 1.5rem;
   border-top: 1px solid #1f1f1f;
 }
-.prose-minimal h3 { font-size: 1.1rem; color: #e5e7eb; }
+.prose-minimal h3 { font-size: 1.1rem; color: #ebe8e5; }
 
 .prose-minimal .heading-anchor {
   margin-left: 0.5rem;
@@ -243,7 +243,7 @@
   background: transparent;
   border: 0;
   padding: 0;
-  color: #e5e7eb;
+  color: #ebe8e5;
   font-size: 0.84rem;
   line-height: 1.65;
   white-space: pre;
@@ -255,7 +255,7 @@
   padding: 0.75rem 1rem;
   border-radius: 0 0.5rem 0.5rem 0;
   margin: 1.5rem 0;
-  color: #d1d5db;
+  color: #dbd6d1;
 }
 
 .prose-minimal blockquote p {
@@ -708,7 +708,7 @@ main article.reading > .prose-minimal h3 { margin: 2.2em 0 0.6em; font-size: 1.1
 main article.reading > .prose-minimal blockquote { margin: 2em 0; padding: 0 1rem; border: 0; background: none; text-align: center; font-size: 0.92em; color: #f0dcb4; }
 main article.reading > .prose-minimal img { border: 0; border-radius: 1.25rem; margin: 2rem auto; }
 @media (min-width: 900px) { main article.reading > .prose-minimal > p:first-child img { width: calc(100% + 8rem); max-width: none; margin-inline: -4rem; } }
-main article.reading > .prose-minimal .code-block-wrap, main article.reading > .prose-minimal .table-wrap { margin: 2rem 0; border-radius: 1rem; border-color: var(--line); background: rgba(7, 10, 24, 0.85); }
+main article.reading > .prose-minimal .code-block-wrap, main article.reading > .prose-minimal .table-wrap { margin: 2rem 0; border-radius: 1rem; border-color: var(--line); background: rgba(24, 15, 7, 0.85); }
 main article.reading > .prose-minimal .code-block-bar { background: transparent; border-color: var(--line); }
 main article.reading > .prose-minimal pre { background: transparent; }
 main article.reading > .prose-minimal :is(code, pre) { font-size: 0.74em; }
@@ -900,3 +900,13 @@ html.palette-open { overflow: hidden; }
 @media (max-width: 639px) { .finder { padding-top: 1rem; } .finder-sheet { max-height: 88dvh; padding: 0 1rem; } }
 /* the blog cover keeps to the warm palette */
 main article.reading > .prose-minimal > p:first-of-type img { filter: sepia(0.35) saturate(1.15) hue-rotate(-12deg); }
+
+/* chapter list: every chapter fits the margin, and it scrolls on its own if a screen is very short */
+@media (min-width: 1320px) {
+  .reading-aside { top: 6rem; max-height: calc(100dvh - 8rem); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a2a14 transparent; padding-right: 0.5rem; padding-bottom: 1rem; }
+  .reading-aside nav { gap: 0.6rem; }
+  .reading-aside a.sub { display: none; }
+}
+/* a post summary sits under its title, not in the date margin */
+main .rows a > p { margin-top: 0.15rem; font-size: 0.95rem; line-height: 1.6; color: #cdbfa8; }
+@media (min-width: 640px) { main .rows a > p { grid-column: 2; grid-row: 2; } main .rows a > small { align-self: start; } }

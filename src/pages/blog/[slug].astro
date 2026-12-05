@@ -121,7 +121,7 @@ const articleJsonLd = {
     </article>
 
     {headings.length > 1 && (
-      <aside class="reading-aside">
+      <aside data-lenis-prevent class="reading-aside">
         <p class="sketch">in this story</p>
         <nav aria-label="Desktop table of contents">
           {headings.map((h) => <a href={`#${h.id}`} data-toc-id={h.id} class:list={[h.level >= 3 && 'sub']}>{h.text.toLowerCase()}</a>)}
