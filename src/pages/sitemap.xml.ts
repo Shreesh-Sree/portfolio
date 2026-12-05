@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ site, locals }) => {
   for (const post of data.thoughts) {
     urls.push({
       loc: `${origin}/blog/${post.slug}`,
-      lastmod: post.date ? new Date(post.date).toISOString().split('T')[0] : undefined,
+      lastmod: (post.updatedAt || post.date)?.slice(0, 10),
       changefreq: 'monthly',
       priority: '0.7',
     });
@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ site, locals }) => {
   for (const proj of data.projects) {
     urls.push({
       loc: `${origin}/projects/${proj.slug}`,
+      lastmod: proj.updatedAt?.slice(0, 10),
       changefreq: 'monthly',
       priority: '0.7',
     });

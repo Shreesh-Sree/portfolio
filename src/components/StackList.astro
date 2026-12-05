@@ -1,0 +1,21 @@
+---
+import { iconSlug } from '../lib/icons';
+import type { StackCategory } from '../lib/strapi';
+interface Props { stacks: StackCategory[]; icons?: Record<string, string> }
+const { stacks, icons } = Astro.props;
+---
+<dl class="stack">
+  {stacks.map((group) => (
+    <div>
+      <dt>{group.category.toLowerCase()}</dt>
+      <dd>
+        {(group.items ?? []).map((item) => (
+          <span class="chip">
+            <img src={`https://cdn.simpleicons.org/${iconSlug(item, icons)}/c9cfe4`} alt="" width="15" height="15" loading="lazy" onerror="this.remove()" />
+            {item.toLowerCase()}
+          </span>
+        ))}
+      </dd>
+    </div>
+  ))}
+</dl>

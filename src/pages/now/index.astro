@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BorderBeamCard from '../../components/BorderBeamCard';
-import SpotlightCard from '../../components/SpotlightCard';
 import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
@@ -10,28 +8,12 @@ const heading = data.site.nowHeading || 'now';
 ---
 
 <BaseLayout title={`${heading} — ${data.profile.name}`} description={data.now.focus} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
-  <header class="mb-8 space-y-4">
-    <h1 class="text-4xl font-semibold tracking-tight text-white">
-      <span class="font-mono text-accent mr-2" aria-hidden="true">#</span>
-      {heading}
-    </h1>
-    <BorderBeamCard client:load>
-      <p class="font-mono text-xs text-gray-500 mb-2">
-        {data.now.updatedLabel.toLowerCase()}
-        {data.now.location ? ` · ${data.now.location.toLowerCase()}` : ''}
-      </p>
-      <p class="text-gray-300 leading-relaxed max-w-[60ch]">
-        {data.now.focus.toLowerCase()}
-      </p>
-    </BorderBeamCard>
-  </header>
-
-  <div class="flex flex-col gap-4">
-    {(data.now.items ?? []).map((item) => (
-      <SpotlightCard client:load className="p-4">
-        <h2 class="text-lg font-medium text-white">{item.title.toLowerCase()}</h2>
-        <p class="mt-1 text-sm text-gray-300 leading-relaxed">{item.detail.toLowerCase()}</p>
-      </SpotlightCard>
-    ))}
-  </div>
+  <section class="block-section">
+    <h1 class="section-title">{heading}</h1>
+    <p class="entry-meta"><span>{data.now.updatedLabel.toLowerCase()}</span>{data.now.location && <span>{data.now.location.toLowerCase()}</span>}</p>
+    <p class="prose-line">{data.now.focus.toLowerCase()}</p>
+    <dl class="stack">
+      {(data.now.items ?? []).map((item) => <div><dt>{item.title.toLowerCase()}</dt><dd>{item.detail.toLowerCase()}</dd></div>)}
+    </dl>
+  </section>
 </BaseLayout>

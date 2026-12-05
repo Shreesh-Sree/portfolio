@@ -12,7 +12,7 @@ const projIndex = data.projects.findIndex((p) => p.slug === slug);
 const project = projIndex >= 0 ? data.projects[projIndex] : undefined;
 
 if (!project) {
-  return Astro.redirect('/projects');
+  return Astro.rewrite('/404');
 }
 
 const prevProj = projIndex > 0 ? data.projects[projIndex - 1] : undefined;

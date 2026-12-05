@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { pixel } from '../lib/pixel';
 import type { NavItem } from '../lib/strapi';
 
 interface Props {
@@ -10,8 +11,7 @@ export default function MobileMenu({ nav, currentPath }: Props) {
   const [open, setOpen] = useState(false);
 
   const activeItem =
-    nav.find((item) => (item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href))) ??
-    nav[0];
+    nav.find((item) => (item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href)));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -30,13 +30,7 @@ export default function MobileMenu({ nav, currentPath }: Props) {
         aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
         className="inline-flex items-center gap-2 font-mono text-xs text-neutral-200 px-2.5 py-1.5 rounded-md border border-neutral-800 bg-neutral-900/50 hover:border-accent/50 transition-colors cursor-pointer"
       >
-        <svg className="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          {open ? (
-            <path d="M18 6L6 18M6 6l12 12" />
-          ) : (
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          )}
-        </svg>
+        <span className="px text-accent" aria-hidden="true" dangerouslySetInnerHTML={{ __html: open ? pixel.close : pixel.menu }} />
         <span>{activeItem?.label || 'menu'}</span>
       </button>
 
@@ -55,10 +49,9 @@ export default function MobileMenu({ nav, currentPath }: Props) {
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
-                  <span className="font-mono text-xs text-neutral-500">[{item.key}]</span>
+                  {item.key && <span className="font-mono text-xs text-neutral-500">[{item.key}]</span>}
                   <span>{item.label}</span>
                 </span>
-                {active && <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />}
               </a>
             );
           })}

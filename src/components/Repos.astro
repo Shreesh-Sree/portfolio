@@ -1,0 +1,15 @@
+---
+import type { Repo } from '../lib/github';
+interface Props { repos: Repo[] }
+---
+<ul class="rows">
+  {Astro.props.repos.map((repo) => (
+    <li>
+      <a href={repo.url} target="_blank" rel="noreferrer">
+        <span>{repo.name}</span>
+        <small>{[repo.language, repo.stars ? `${repo.stars} stars` : ''].filter(Boolean).join(', ')}</small>
+        <p>{repo.description}</p>
+      </a>
+    </li>
+  ))}
+</ul>

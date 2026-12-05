@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogReaderEnhancer, { type TocHeading } from '../../components/BlogReaderEnhancer';
 import BorderBeamCard from '../../components/BorderBeamCard';
 import SpotlightCard from '../../components/SpotlightCard';
+import { withUtm } from '../../lib/seo';
 import { sanitizeHtml } from '../../lib/sanitize';
 import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
@@ -14,7 +15,7 @@ const postIndex = data.thoughts.findIndex((p) => p.slug === slug);
 const post = postIndex >= 0 ? data.thoughts[postIndex] : undefined;
 
 if (!post) {
-  return Astro.redirect('/blog');
+  return Astro.rewrite('/404');
 }
 
 const prevPost = postIndex > 0 ? data.thoughts[postIndex - 1] : undefined;
@@ -50,8 +51,10 @@ const wordCount = (post.content || '').trim().split(/\s+/).filter(Boolean).lengt
 const readTimeLabel = post.readTime || `${Math.max(1, Math.ceil(wordCount / 200))} min read`;
 const origin = (Astro.site?.toString() || 'https://shreesh.algoqx.tech').replace(/\/$/, '');
 const postUrl = `${origin}/blog/${post.slug}`;
-const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(postUrl)}`;
-const liShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl)}`;
+const shared = (source: string) => withUtm(postUrl, source, 'social', post.slug);
+const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(shared('x'))}`;
+const liShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shared('linkedin'))}`;
+const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`${post.title} ${shared('whatsapp')}`)}`;
 
 const articleJsonLd = {
   '@context': 'https://schema.org',
@@ -59,6 +62,10 @@ const articleJsonLd = {
   headline: post.title,
   description: post.excerpt,
   datePublished: post.date,
+  dateModified: post.updatedAt || post.date,
+  image: `${(Astro.site?.toString() || 'https://shreesh.algoqx.tech').replace(/\/$/, '')}/og.png`,
+  mainEntityOfPage: postUrl,
+  inLanguage: 'en',
   url: postUrl,
   keywords: Array.isArray(post.tags) ? post.tags.join(', ') : undefined,
   author: {
@@ -109,7 +116,7 @@ const articleJsonLd = {
         )}
       </header>
 
-      <BlogReaderEnhancer client:load headings={headings} wordCount={wordCount} readTime={readTimeLabel} url={postUrl} rawMarkdown={post.content || ''} />
+      <BlogReaderEnhancer client:load headings={headings} wordCount={wordCount} readTime={readTimeLabel} url={withUtm(postUrl, 'copy-link', 'share', post.slug)} rawMarkdown={post.content || ''} />
 
       <div class="prose-minimal pt-2" set:html={renderedContent} />
 
@@ -122,6 +129,7 @@ const articleJsonLd = {
           <div class="flex items-center gap-4 text-neutral-400">
             <a href={xShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">share on x ↗</a>
             <a href={liShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">linkedin ↗</a>
+            <a href={waShareUrl} target="_blank" rel="noreferrer" class="hover:text-accent transition-colors">whatsapp ↗</a>
           </div>
         </div>
       </BorderBeamCard>

@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { withUtm } from '../lib/seo';
 import { getPortfolioData, type RuntimeEnv } from '../lib/strapi';
 
 function escapeXml(s: string): string {
@@ -16,7 +17,7 @@ export const GET: APIRoute = async ({ site, locals }) => {
       const pubDate = post.date ? new Date(post.date).toUTCString() : new Date().toUTCString();
       return `    <item>
       <title>${escapeXml(post.title)}</title>
-      <link>${escapeXml(link)}</link>
+      <link>${escapeXml(withUtm(link, 'rss', 'feed', post.slug))}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${escapeXml(pubDate)}</pubDate>
       <description>${escapeXml(post.excerpt || '')}</description>

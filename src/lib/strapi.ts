@@ -9,9 +9,35 @@ export interface Profile {
   github?: string;
   linkedin?: string;
   x?: string;
+  home?: HomeConfig;
+}
+
+// JSON field `home` on the Profile single type.
+export interface HomeConfig {
+  featuredProjects?: string[];
+  hiddenRepos?: string[];
+  commitsHeading?: string;
+  pullsHeading?: string;
+  aboutHeading?: string;
+  education?: string;
+  recognition?: string[];
+  icons?: Record<string, string>;
+  featuredWork?: string[];
+  sideTypes?: string[];
+  notes?: Record<string, string>;
+  hiddenNav?: string[];
+  verification?: { google?: string; bing?: string };
+  workHeading?: string;
+  sideHeading?: string;
+  reposHeading?: string;
+  timezone?: string;
+  contactHeading?: string;
+  contactText?: string;
+  contactButton?: string;
 }
 
 export interface Project {
+  updatedAt?: string;
   id: string;
   title: string;
   slug: string;
@@ -38,6 +64,7 @@ export interface Experience {
 }
 
 export interface Thought {
+  updatedAt?: string;
   id: string;
   title: string;
   slug: string;
@@ -202,7 +229,8 @@ export async function fetchFreshPortfolioData(runtimeEnv?: RuntimeEnv): Promise<
 }
 
 export async function getPortfolioData(runtimeEnv?: RuntimeEnv): Promise<PortfolioData> {
-  const kv = runtimeEnv?.PORTFOLIO_CACHE;
+  // Local dev always reads the CMS, so edits show on refresh.
+  const kv = import.meta.env.DEV ? undefined : runtimeEnv?.PORTFOLIO_CACHE;
   if (kv) {
     try {
       const cached = await kv.get<PortfolioData>(PORTFOLIO_CACHE_KEY, 'json');

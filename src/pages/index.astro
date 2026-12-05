@@ -1,29 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BorderBeamCard from '../components/BorderBeamCard';
-import SpotlightCard from '../components/SpotlightCard';
-import SectionList, { type SectionItem } from '../components/SectionList.astro';
+import Timeline from '../components/Timeline.astro';
+import LocalTime from '../components/LocalTime.astro';
+import Repos from '../components/Repos.astro';
+import { githubUser, ranked, splitWork } from '../lib/home';
+import PixelIcon from '../components/PixelIcon.astro';
+import { socialIcon } from '../lib/pixel';
+import StackList from '../components/StackList.astro';
+import Contributions from '../components/Contributions.astro';
+import { getGitHubData } from '../lib/github';
 import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
 const data = await getPortfolioData(runtimeEnv);
+const home = data.profile.home ?? {};
+const github = await getGitHubData(githubUser(data.profile.github), runtimeEnv?.PORTFOLIO_CACHE, home.hiddenRepos);
+const pulls = github.pulls.filter((pr) => !home.hiddenRepos?.some((r) => r === pr.repo || pr.repo.startsWith(`${r}/`))).slice(0, 8);
+const projects = ranked(data.projects, home.featuredProjects, (p) => p.slug).slice(0, 3);
+const { professional, side } = splitWork(ranked(data.experiences, home.featuredWork, (e) => e.company), home.sideTypes);
+const repos = github.repos.filter((r) => !home.hiddenRepos?.includes(r.name)).slice(0, 6);
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase();
-
-const workItems: SectionItem[] = data.experiences.slice(0, 3).map((e) => ({
-  title: e.company.toLowerCase(),
-  href: '/work',
-  role: e.role.toLowerCase(),
-  period: e.period.toLowerCase(),
-  description: e.summary.toLowerCase(),
-}));
-
-const projectItems: SectionItem[] = data.projects.slice(0, 3).map((p) => ({
-  title: p.title.toLowerCase(),
-  href: `/projects/${p.slug}`,
-  role: (p.metrics || p.tagline || '').toLowerCase(),
-  description: (p.description || '').toLowerCase(),
-}));
 
 const profileLinkMap: Record<string, string | undefined> = {
   email: data.profile.email ? `mailto:${data.profile.email}` : undefined,
@@ -40,140 +37,131 @@ const links = (data.site.socialLinks ?? [])
   .filter((item) => Boolean(item.href));
 ---
 
-<BaseLayout title={data.profile.name} description={`${data.profile.role} · ${data.profile.location}`} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
-  <header class="mb-16 space-y-4">
-    <h1 class="text-5xl font-semibold tracking-tight text-white text-balance mb-4 animate-fade-in">
-      <span class="inline-block">
-        {data.profile.name.toLowerCase()}
-      </span>
-      {data.profile.handle && (
-        <span class="inline-block text-accent text-3xl sm:text-4xl font-medium">
-          {' '}{data.profile.handle.toLowerCase()}
-        </span>
-      )}
-    </h1>
-    <p class="font-mono text-sm text-gray-500 animate-fade-in">
-      {data.profile.role.toLowerCase()} · {data.profile.location.toLowerCase()}
+<BaseLayout title={`${data.profile.name}, ${data.profile.role}`} description={data.profile.bio} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
+  <header class="hero">
+    <h1 class="hero-name">{data.profile.name.toLowerCase()}</h1>
+    <p class="hero-role">{data.profile.role.toLowerCase()} in {data.profile.location.split(',')[0].toLowerCase()}</p>
+    <p class="hero-bio">{data.profile.bio.toLowerCase()}</p>
+    <p class="hero-status">
+      {data.profile.availability && <span><i class="pulse" aria-hidden="true"></i>{data.profile.availability.toLowerCase()}</span>}
+      {home.timezone && <LocalTime zone={home.timezone} place={data.profile.location.split(',')[0].toLowerCase()} />}
     </p>
-    <p class="text-pretty max-w-[52ch] animate-fade-in-up text-gray-300 leading-relaxed">
-      {data.profile.bio.toLowerCase()}
+    <p class="hero-links">
+      {links.map((link) => (
+        <a href={link.href} target={link.href.startsWith('http') ? '_blank' : undefined} rel={link.href.startsWith('http') ? 'noreferrer' : undefined}><PixelIcon name={socialIcon(link.title)} />{link.title.toLowerCase()}</a>
+      ))}
     </p>
   </header>
 
-  <section class="mb-14 animate-fade-in-up">
-    <div class="flex items-baseline justify-between mb-6">
-      <h2 class="text-2xl font-semibold flex items-center text-white">
-        <span class="font-mono text-accent mr-2">#</span> {data.site.blogHeading}
-      </h2>
-      <a
-        href="/blog"
-        class="inline-flex items-center gap-1 text-sm text-accent hover:underline group"
-      >
-        <span>{data.site.blogViewAllText}</span>
-        <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M7 17L17 7M7 7h10v10" />
-        </svg>
-      </a>
-    </div>
-    <div class="space-y-1">
-      {data.thoughts.map((post) => (
-        <a
-          href={`/blog/${post.slug}`}
-          class="group flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 rounded-lg px-4 py-3 -mx-4 border border-transparent hover:border-neutral-800/80 hover:bg-neutral-900/45 transition-all duration-200"
-        >
-          <span class="text-gray-200 group-hover:text-accent transition-colors duration-200 font-medium">
-            {post.title.toLowerCase()}
-          </span>
-          <span class="font-mono text-xs text-gray-500 shrink-0">
-            {formatDate(post.date)}
-          </span>
-        </a>
-      ))}
-    </div>
-  </section>
+  <Contributions heading={home.commitsHeading} url={data.profile.github} total={github.total} days={github.days} />
 
-  <SectionList
-    title={data.site.workHeading}
-    items={workItems}
-    viewAllHref="/work"
-    viewAllText={data.site.workViewAllText}
-  />
-
-  <SectionList
-    title={data.site.projectsHeading}
-    items={projectItems}
-    viewAllHref="/projects"
-    viewAllText={data.site.projectsViewAllText}
-  />
-
-  <section class="mb-14 animate-fade-in-up pt-10 border-t border-neutral-800/80">
-    <div class="flex items-baseline justify-between mb-6">
-      <h2 class="text-2xl font-semibold flex items-center text-white">
-        <span class="font-mono text-accent mr-2">#</span> {data.site.nowHeading || 'now'}
-      </h2>
-      <a
-        href="/now"
-        class="inline-flex items-center gap-1 text-sm text-accent hover:underline group"
-      >
-        <span>{data.site.nowViewAllText || 'full now'}</span>
-        <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M7 17L17 7M7 7h10v10" />
-        </svg>
-      </a>
+  <section class="block-section">
+    <div class="section-head">
+      <h2 class="section-title">{data.site.projectsHeading}</h2>{home.notes?.projects && <p class="sketch">{home.notes.projects}</p>}
+      <a href="/projects">{data.site.projectsViewAllText}</a>
     </div>
-    <BorderBeamCard client:load>
-      <p class="font-mono text-xs text-gray-500 mb-2">
-        {data.now.updatedLabel.toLowerCase()}
-        {data.now.location ? ` · ${data.now.location.toLowerCase()}` : ''}
-      </p>
-      <p class="text-gray-300 leading-relaxed max-w-[60ch]">
-        {data.now.focus.toLowerCase()}
-      </p>
-    </BorderBeamCard>
-  </section>
-
-  <section class="mb-14 animate-fade-in-up pt-10 border-t border-neutral-800/80">
-    <div class="flex items-baseline justify-between mb-6">
-      <h2 class="text-2xl font-semibold flex items-center text-white">
-        <span class="font-mono text-accent mr-2">#</span> {data.site.stackHeading || 'stack'}
-      </h2>
-      <a
-        href="/stack"
-        class="inline-flex items-center gap-1 text-sm text-accent hover:underline group"
-      >
-        <span>{data.site.stackViewAllText || 'all stack'}</span>
-        <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M7 17L17 7M7 7h10v10" />
-        </svg>
-      </a>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {data.stacks.map((group) => (
-        <SpotlightCard client:load className="p-4">
-          <h3 class="font-mono text-xs text-accent mb-2">{group.category.toLowerCase()}</h3>
-          <p class="text-sm text-gray-300 leading-relaxed">
-            {(group.items ?? []).map((i) => i.toLowerCase()).join(' · ')}
+    <ul class="entries">
+      {projects.map((p) => (
+        <li>
+          <a href={`/projects/${p.slug}`}>
+            <h3>{p.title.toLowerCase()}</h3>
+            <p class="entry-meta"><span>{(p.metrics || p.tagline || '').toLowerCase()}</span></p>
+            <p class="entry-text">{(p.description || '').toLowerCase()}</p>
+          </a>
+          <p class="entry-links">
+            {(p.tech ?? []).slice(0, 5).map((t) => <span class="chip">{t.toLowerCase()}</span>)}
+            {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer">source</a>}
+            {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer">live</a>}
           </p>
-        </SpotlightCard>
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
 
-  <section class="animate-fade-in-up pt-10 border-t border-neutral-800/80">
-    <h2 class="text-2xl font-semibold mb-6 flex items-center text-white">
-      <span class="font-mono text-accent mr-2">#</span> {data.site.elsewhereHeading}
-    </h2>
-    <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
-      {links.map((link) => (
-        <a
-          href={link.href}
-          target={link.href.startsWith('http') ? '_blank' : undefined}
-          rel={link.href.startsWith('http') ? 'noreferrer' : undefined}
-          class="text-gray-500 hover:text-accent transition-colors duration-200"
-        >
-          {link.title}
-        </a>
-      ))}
+  {pulls.length > 0 && (
+    <section id="open-source" class="block-section">
+      <h2 class="section-title">{home.pullsHeading || 'pull requests'}</h2>{home.notes?.pulls && <p class="sketch">{home.notes.pulls}</p>}
+      <ul class="rows">
+        {pulls.map((pr) => (
+          <li>
+            <a href={pr.url} target="_blank" rel="noreferrer">
+              <span>{pr.title}</span>
+              <small>{pr.repo} #{pr.number}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="block-section">
+    <div class="section-head">
+      <h2 class="section-title">{home.workHeading || 'professional work'}</h2>{home.notes?.work && <p class="sketch">{home.notes.work}</p>}
+      <a href="/work">{data.site.workViewAllText}</a>
     </div>
+    <Timeline items={professional} />
   </section>
+
+  {side.length > 0 && (
+    <section id="side" class="block-section">
+      <h2 class="section-title">{home.sideHeading || 'side hustles'}</h2>{home.notes?.side && <p class="sketch">{home.notes.side}</p>}
+      <Timeline items={side} />
+    </section>
+  )}
+
+  {data.thoughts.length > 0 && (
+    <section class="block-section">
+      <div class="section-head">
+        <h2 class="section-title">{data.site.blogHeading}</h2>
+        <a href="/blog">{data.site.blogViewAllText}</a>
+      </div>
+      <ul class="rows">
+        {data.thoughts.slice(0, 4).map((post) => (
+          <li><a href={`/blog/${post.slug}`}><span>{post.title.toLowerCase()}</span><small>{formatDate(post.date)}</small></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {repos.length > 0 && (
+    <section id="github" class="block-section">
+      <h2 class="section-title">{home.reposHeading || 'from github'}</h2>{home.notes?.repos && <p class="sketch">{home.notes.repos}</p>}
+      <Repos repos={repos} />
+    </section>
+  )}
+
+  <section class="block-section">
+    <div class="section-head">
+      <h2 class="section-title">{data.site.nowHeading || 'now'}</h2>
+      <a href="/now">{data.site.nowViewAllText || 'full now'}</a>
+    </div>
+    <p class="prose-line">{data.now.focus.toLowerCase()}</p>
+    <dl class="stack">
+      {(data.now.items ?? []).map((item) => <div><dt>{item.title.toLowerCase()}</dt><dd>{item.detail.toLowerCase()}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="block-section">
+    <div class="section-head">
+      <h2 class="section-title">{data.site.stackHeading || 'stack'}</h2>
+      <a href="/stack">{data.site.stackViewAllText || 'all stack'}</a>
+    </div>
+    <StackList stacks={data.stacks} icons={home.icons} />
+  </section>
+
+
+  {(home.education || home.recognition?.length) && (
+    <section id="about" class="block-section">
+      <h2 class="section-title">{home.aboutHeading || 'about'}</h2>
+      {home.education && <p class="prose-line">{home.education}</p>}
+      <ul class="plain">{(home.recognition ?? []).map((line) => <li>{line}</li>)}</ul>
+    </section>
+  )}
+  {home.contactHeading && data.profile.email && (
+    <section id="contact" class="block-section contact">
+      <h2 class="section-title">{home.contactHeading}</h2>
+      {home.contactText && <p class="prose-line">{home.contactText}</p>}
+      <a class="button" href={`mailto:${data.profile.email}`}>{home.contactButton || data.profile.email}</a>
+    </section>
+  )}
 </BaseLayout>

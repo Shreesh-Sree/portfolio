@@ -16,7 +16,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (headers.get('content-type')?.includes('text/html') && !path.startsWith('/oauth/')) {
     headers.set(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://api.fontshare.com; font-src 'self' https://cdn.fontshare.com https://api.fontshare.com data:; img-src 'self' https: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src 'self' https://cdn.fontshare.com https://api.fontshare.com https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     );
   }
 
@@ -28,6 +28,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     path === '/rss.xml' ||
     path === '/llms.txt' ||
     path === '/og.svg' ||
+    path === '/og.png' ||
     path === '/manifest.webmanifest' ||
     path === '/favicon.svg'
   ) {

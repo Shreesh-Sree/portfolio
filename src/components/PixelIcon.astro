@@ -1,0 +1,5 @@
+---
+import { pixel, type PixelName } from '../lib/pixel';
+interface Props { name: PixelName }
+---
+<span class="px" aria-hidden="true" set:html={pixel[Astro.props.name]} />

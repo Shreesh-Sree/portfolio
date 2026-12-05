@@ -1,0 +1,87 @@
+---
+---
+<div class="sky" aria-hidden="true">
+  <canvas class="sky-glow"></canvas>
+  <canvas class="sky-glyphs"></canvas>
+  <canvas class="sky-light"></canvas>
+</div>
+
+<script>
+  const GLYPHS = '  ..·::-~=+*x%#@';
+  let stop: (() => void) | undefined;
+
+  // seeded, so the sky stays put across pages and resizes
+  const hash = (x: number, y: number) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  function noise(x: number, y: number) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const top = hash(xi, yi) + (hash(xi + 1, yi) - hash(xi, yi)) * u;
+    const bottom = hash(xi, yi + 1) + (hash(xi + 1, yi + 1) - hash(xi, yi + 1)) * u;
+    return top + (bottom - top) * v;
+  }
+  const fbm = (x: number, y: number) => noise(x, y) * 0.52 + noise(x * 2.2, y * 2.2) * 0.31 + noise(x * 4.7, y * 4.7) * 0.17;
+
+  function start() {
+    stop?.();
+    const glyphs = document.querySelector<HTMLCanvasElement>('.sky-glyphs');
+    const glow = document.querySelector<HTMLCanvasElement>('.sky-glow');
+    const ctx = glyphs?.getContext('2d'), gctx = glow?.getContext('2d');
+    const light = document.querySelector<HTMLCanvasElement>('.sky-light');
+    const sky = glyphs?.parentElement;
+    if (!glyphs || !glow || !light || !sky || !ctx || !gctx) return;
+
+    // Painted once per page and resize, so it costs nothing while reading.
+    const paint = () => {
+      const w = (glyphs.width = glow.width = light.width = glyphs.clientWidth), h = (glyphs.height = glow.height = light.height = glyphs.clientHeight);
+      const cw = 8, ch = 12;
+      for (let row = 0; row * ch < h; row++) {
+        for (let col = 0; col * cw < w; col++) {
+          // domain warp turns flat noise into wisps
+          const x = col / 26, y = row / 15;
+          const d = Math.max(0, fbm(x + fbm(x, y + 7) * 2.6, y + fbm(x + 3, y) * 2.6) - 0.46) * 2.9;
+          const star = hash(col + 11, row + 5) > 0.9965;
+          if (d < 0.07 && !star) continue;
+          const hue = 205 + noise(col / 55, row / 33) * 140;
+          ctx.font = `${star ? 13 : 10}px 'Departure Mono', monospace`;
+          ctx.fillStyle = star ? 'hsla(220, 100%, 93%, 0.95)' : `hsla(${hue}, 68%, ${48 + d * 34}%, ${Math.min(0.95, 0.2 + d)})`;
+          ctx.fillText(star ? (hash(row, col) > 0.6 ? '✦' : '+') : GLYPHS[Math.min(GLYPHS.length - 1, Math.floor(d * GLYPHS.length))], col * cw, row * ch);
+        }
+      }
+      gctx.drawImage(glyphs, 0, 0);
+      light.getContext('2d')!.drawImage(glyphs, 0, 0);
+    };
+    paint();
+    document.fonts.ready.then(paint);
+    // Mobile browsers fire resize whenever the address bar slides; only a new width needs a repaint.
+    let width = innerWidth;
+    const resize = () => { if (innerWidth !== width) { width = innerWidth; paint(); } };
+    addEventListener('resize', resize);
+
+    // The pointer only moves layers and a mask; the glyphs are never redrawn, so it stays cheap.
+    let frame = 0, x = innerWidth / 2, y = innerHeight / 3, tx = x, ty = y;
+    const ease = () => {
+      x += (tx - x) * 0.07;
+      y += (ty - y) * 0.07;
+      sky.style.setProperty('--mx', `${x}px`);
+      sky.style.setProperty('--my', `${y}px`);
+      sky.style.setProperty('--px', `${(x / innerWidth - 0.5) * -26}px`);
+      sky.style.setProperty('--py', `${(y / innerHeight - 0.5) * -26}px`);
+      frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(ease) : 0;
+    };
+    const follow = (event: PointerEvent) => {
+      tx = event.clientX;
+      ty = event.clientY;
+      sky.classList.add('lit');
+      frame ||= requestAnimationFrame(ease);
+    };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) addEventListener('pointermove', follow, { passive: true });
+
+    stop = () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('resize', resize);
+      removeEventListener('pointermove', follow);
+    };
+  }
+
+  document.addEventListener('astro:page-load', start);
+</script>

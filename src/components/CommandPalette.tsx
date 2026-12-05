@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { pixel } from '../lib/pixel';
 
 export interface CommandEntry {
   id: string;
@@ -72,6 +73,7 @@ export default function CommandPalette({ entries }: Props) {
         className="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-400 hover:text-accent px-2.5 py-1 rounded-md border border-neutral-800/80 bg-neutral-900/40 hover:border-accent/40 transition-colors cursor-pointer"
         aria-label="Open command palette"
       >
+        <span className="px" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pixel.search }} />
         <span>search</span>
         <kbd className="text-neutral-500">⌘k</kbd>
       </button>

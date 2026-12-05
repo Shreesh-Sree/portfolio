@@ -1,0 +1,13 @@
+---
+interface Props { zone: string; place: string }
+const { zone, place } = Astro.props;
+---
+<span class="local-time" data-zone={zone}><span data-clock></span> in {place}</span>
+
+<script>
+  let timer = 0;
+  const tick = () => document.querySelectorAll<HTMLElement>('.local-time').forEach((el) => {
+    el.querySelector('[data-clock]')!.textContent = new Date().toLocaleTimeString('en-US', { timeZone: el.dataset.zone, hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  });
+  document.addEventListener('astro:page-load', () => { clearInterval(timer); tick(); timer = window.setInterval(tick, 15000); });
+</script>

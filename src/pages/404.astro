@@ -1,4 +1,5 @@
 ---
+Astro.response.status = 404;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPortfolioData, type RuntimeEnv } from '../lib/strapi';
 
@@ -6,7 +7,7 @@ const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?
 const data = await getPortfolioData(runtimeEnv);
 ---
 
-<BaseLayout title={`404 — ${data.profile.name}`} description="page not found" site={data.site} profile={data.profile}>
+<BaseLayout noindex title={`404 — ${data.profile.name}`} description="page not found" site={data.site} profile={data.profile}>
   <section class="py-16 space-y-4">
     <p class="font-mono text-sm text-accent"># 404</p>
     <h1 class="text-3xl font-semibold tracking-tight text-white">page not found</h1>

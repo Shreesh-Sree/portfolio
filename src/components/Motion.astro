@@ -1,0 +1,35 @@
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+
+  gsap.registerPlugin(ScrollTrigger);
+  let lenis: Lenis | undefined;
+  let context: gsap.Context | undefined;
+  const raf = (time: number) => lenis?.raf(time * 1000);
+
+  function stop() {
+    context?.revert();
+    gsap.ticker.remove(raf);
+    lenis?.destroy();
+    lenis = undefined;
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    stop();
+    // Touch screens already scroll smoothly on their own; scripting it there is what stutters.
+    if (matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
+    lenis = new Lenis({ anchors: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+    context = gsap.context(() => {
+      // Sections rise into place once; no blur, so text stays readable mid-scroll.
+      gsap.utils.toArray<HTMLElement>('.block-section').forEach((section) => {
+        gsap.from(section, { autoAlpha: 0, y: 20, duration: 0.6, ease: 'power2.out', clearProps: 'all', scrollTrigger: { trigger: section, start: 'top 96%', once: true } });
+      });
+    });
+  });
+  document.addEventListener('astro:before-swap', stop);
+</script>

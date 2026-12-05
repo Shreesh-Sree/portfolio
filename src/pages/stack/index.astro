@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SpotlightCard from '../../components/SpotlightCard';
+import StackList from '../../components/StackList.astro';
 import { buildCommandEntries, getPortfolioData, type RuntimeEnv } from '../../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
@@ -16,18 +16,5 @@ const heading = data.site.stackHeading || 'stack';
     </h1>
   </header>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    {data.stacks.map((group) => (
-      <SpotlightCard client:load className="p-5">
-        <h2 class="font-mono text-xs text-accent mb-3">{group.category.toLowerCase()}</h2>
-        <div class="flex flex-wrap gap-2">
-          {(group.items ?? []).map((item) => (
-            <span class="font-mono text-xs px-2.5 py-1 rounded bg-neutral-950/70 text-gray-300 border border-neutral-800">
-              {item.toLowerCase()}
-            </span>
-          ))}
-        </div>
-      </SpotlightCard>
-    ))}
-  </div>
+  <StackList stacks={data.stacks} icons={data.profile.home?.icons} />
 </BaseLayout>

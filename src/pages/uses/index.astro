@@ -1,6 +1,6 @@
 ---
+import PixelIcon from '../../components/PixelIcon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SpotlightCard from '../../components/SpotlightCard';
 import { buildCommandEntries, getPortfolioData, type RuntimeEnv, type UseItem } from '../../lib/strapi';
 
 const runtimeEnv = (Astro.locals as { runtime?: { env?: RuntimeEnv } }).runtime?.env;
@@ -16,42 +16,23 @@ const grouped = data.uses.reduce<Record<string, UseItem[]>>((acc, item) => {
 ---
 
 <BaseLayout title={`${heading} — ${data.profile.name}`} description={data.profile.role} site={data.site} profile={data.profile} commandEntries={buildCommandEntries(data)}>
-  <header class="mb-10">
-    <h1 class="text-4xl font-semibold tracking-tight text-white">
-      <span class="font-mono text-accent mr-2">#</span>
-      {heading}
-    </h1>
-  </header>
-
-  <div class="space-y-10">
+  <section class="block-section">
+    <h1 class="section-title">{heading}</h1>
     {Object.entries(grouped).map(([category, items]) => (
-      <section class="pt-8 first:pt-0 border-t first:border-t-0 border-neutral-800/80">
-        <h2 class="font-mono text-xs text-accent mb-4">{category}</h2>
-        <div class="flex flex-col gap-4">
+      <>
+        <h2 class="sketch">{category}</h2>
+        <ul class="rows uses-rows">
           {items.map((item) => (
-            item.href ? (
-              <SpotlightCard client:load href={item.href} className="p-4">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="min-w-0">
-                    <h3 class="text-lg font-medium text-white group-hover:text-accent transition-colors">
-                      {item.name.toLowerCase()}
-                    </h3>
-                    {item.detail && <p class="mt-1 text-sm text-gray-400">{item.detail.toLowerCase()}</p>}
-                  </div>
-                  <svg class="w-4 h-4 mt-1 text-gray-600 group-hover:text-accent transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M7 17L17 7M7 7h10v10" />
-                  </svg>
-                </div>
-              </SpotlightCard>
-            ) : (
-              <SpotlightCard client:load className="p-4">
-                <h3 class="text-lg font-medium text-white">{item.name.toLowerCase()}</h3>
-                {item.detail && <p class="mt-1 text-sm text-gray-400">{item.detail.toLowerCase()}</p>}
-              </SpotlightCard>
-            )
+            <li>
+              {item.href ? (
+                <a href={item.href} target="_blank" rel="noreferrer"><span>{item.name.toLowerCase()}</span><PixelIcon name="externalLink" />{item.detail && <p>{item.detail.toLowerCase()}</p>}</a>
+              ) : (
+                <div><span>{item.name.toLowerCase()}</span>{item.detail && <p>{item.detail.toLowerCase()}</p>}</div>
+              )}
+            </li>
           ))}
-        </div>
-      </section>
+        </ul>
+      </>
     ))}
-  </div>
+  </section>
 </BaseLayout>
